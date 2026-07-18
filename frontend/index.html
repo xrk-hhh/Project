@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧬 2048 策略进化竞技场</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   字号体系 (6 级)
+   h1=1.72rem  h3=1.2rem  h4=1.08rem
+   body=1.03rem  small=0.91rem  tiny=0.78rem
+   ═══════════════════════════════════════════════ */
+:root {
+  --bg: #0f0f1a; --surface: #1a1a2e; --surface2: #252540;
+  --border: #333355; --text: #e0e0f0; --text2: #8888aa;
+  --accent: #6c5ce7; --accent2: #00cec9;
+  --danger: #ff6b6b; --warn: #fdcb6e; --success: #00b894;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 1.18rem;          /* 正文基准 */
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+}
+
+/* ── header ── */
+.header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 20px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 100;
+  flex-wrap: wrap; gap: 4px;
+}
+.header h1 { font-size: 1.98rem; font-weight: 700; }          /* L1 */
+.header .subtitle { font-size: 1.05rem; color: var(--text2); } /* small */
+
+/* ── tab nav ── */
+.tab-nav {
+  display: flex; gap: 2px; padding: 6px 20px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  padding: 6px 14px; border: none; border-radius: 6px 6px 0 0;
+  background: transparent; color: var(--text2); cursor: pointer;
+  font-size: 1.14rem; white-space: nowrap; transition: all 0.2s;
+}
+.tab-btn:hover { background: var(--surface); color: var(--text); }
+.tab-btn.active { background: var(--bg); color: var(--accent2); font-weight: 600; font-size: 1.18rem; }
+
+/* ── main layout ── */
+.main { max-width: 1200px; margin: 0 auto; padding: 16px 20px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── game tab ── */
+.game-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .game-layout { grid-template-columns: 1fr; } }
+
+.board-container {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.board-header { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; gap: 6px; }
+.score-box { background: var(--surface2); border-radius: 6px; padding: 6px 12px; text-align: center; flex: 1; }
+.score-box .label { font-size: 0.9rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; } /* tiny */
+.score-box .value { font-size: 1.98rem; font-weight: 700; color: var(--accent2); }                         /* > h1 */
+
+canvas#gameCanvas { border-radius: 8px; background: #1a1a2e; display: block; }
+
+.board-controls { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.board-controls span { font-size: 1.05rem; }   /* small */
+.btn {
+  padding: 5px 14px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface2); color: var(--text); cursor: pointer;
+  font-size: 1.14rem; transition: all 0.2s; white-space: nowrap;
+}
+.btn:hover { background: var(--border); }
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn.accent2 { background: var(--accent2); border-color: var(--accent2); color: #000; }
+.btn.danger { background: var(--danger); border-color: var(--danger); }
+
+.mode-selector { display: flex; gap: 3px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.mode-btn {
+  padding: 3px 10px; border: 1px solid var(--border); border-radius: 5px;
+  background: transparent; color: var(--text2); cursor: pointer;
+  font-size: 1.02rem; transition: all 0.2s;
+}
+.mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+/* ── hint panel ── */
+.hint-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; max-height: 500px; overflow-y: auto;
+}
+.hint-panel h3 { font-size: 1.38rem; margin-bottom: 10px; color: var(--accent2); }  /* L3 */
+.hint-card { background: var(--surface2); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+.hint-card .strat-name { font-weight: 600; font-size: 1.18rem; }                    /* body bold */
+.hint-card .strat-dir { color: var(--accent2); font-size: 1.89rem; margin: 2px 0; }  /* emphasize */
+.hint-card .strat-conf { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 4px 0; }
+.hint-card .strat-conf-fill { height: 100%; background: var(--accent2); border-radius: 2px; }
+.panel-placeholder { color: var(--text2); text-align: center; padding: 30px 12px; font-size: 1.14rem; }
+
+/* ── cards & charts ── */
+.placeholder-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 12px; overflow: hidden;
+}
+.placeholder-card h3 { font-size: 1.38rem; margin-bottom: 8px; color: var(--accent2); }   /* L3 */
+.placeholder-card h4 { font-size: 1.24rem; margin-bottom: 8px; color: var(--text); }      /* L4 */
+.placeholder-card p  { font-size: 1.05rem; color: var(--text2); line-height: 1.6; }        /* small */
+.placeholder-card table { font-size: 1.14rem; }
+.placeholder-card table th { font-size: 1.05rem; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.3px; }
+.placeholder-card li { font-size: 1.05rem; color: var(--text2); line-height: 1.6; }
+
+.chart-container { width: 100%; height: 300px; background: var(--surface); border-radius: 10px; margin-bottom: 10px; }
+
+.flex-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.flex-row > * { flex: 1; min-width: 240px; }
+
+/* ── status bar ── */
+.status-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface2); border-top: 1px solid var(--border);
+  padding: 4px 16px; font-size: 1.05rem; color: var(--text2);
+  display: flex; justify-content: space-between; z-index: 50;
+}
+.hotkey { color: var(--accent); font-weight: 600; font-size: 1.14rem; }
+/* ── Gallery Card Flip ── */
+.flip-card { height: 420px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-card:hover .flip-inner { /* subtle lift on hover */ }
+.flip-card:hover { transform: translateY(-3px); transition: transform 0.2s; }
+.flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; overflow: hidden; }
+.flip-back { transform: rotateY(180deg); }
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+/* ── Boss Battle Animations ── */
+@keyframes dogChargeForward {
+  0%   { transform: translateX(0) scale(1); z-index: 5; }
+  35%  { transform: translateX(80px) scale(1.4) rotate(-8deg); }
+  50%  { transform: translateX(100px) scale(0.9) rotate(3deg); }
+  70%  { transform: translateX(40px) scale(1.1); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes bossRecoil {
+  0%   { transform: translateX(0) scale(1); }
+  25%  { transform: translateX(-20px) scale(0.85); }
+  45%  { transform: translateX(5px) scale(0.95); }
+  65%  { transform: translateX(-8px) scale(1.05); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes bossDeath {
+  0%   { transform: scale(1) rotate(0); opacity: 1; filter: brightness(1); }
+  20%  { transform: scale(1.4) rotate(10deg); opacity: 0.8; filter: brightness(2); }
+  50%  { transform: scale(1.8) rotate(-15deg); opacity: 0.5; filter: brightness(3) blur(2px); }
+  80%  { transform: scale(0.3) rotate(30deg); opacity: 0.2; }
+  100% { transform: scale(0) rotate(45deg); opacity: 0; }
+}
+@keyframes bossAttackDog {
+  0%   { transform: translateX(-20px) scale(1); }
+  30%  { transform: translateX(-80px) scale(1.4) rotate(5deg); }
+  50%  { transform: translateX(-60px) scale(0.85); }
+  100% { transform: translateX(-20px) scale(1); }
+}
+@keyframes dogHitRecoil {
+  0%   { transform: translateX(0) rotate(0); opacity: 1; }
+  35%  { transform: translateX(-40px) rotate(20deg); opacity: 0.6; }
+  70%  { transform: translateX(-10px) rotate(-10deg); opacity: 0.3; }
+  100% { transform: translateX(0) rotate(0); opacity: 0.15; }
+}
+@keyframes dogDeath {
+  0%   { transform: translateX(0) rotate(0); opacity: 1; }
+  50%  { transform: translateX(-20px) rotate(90deg); opacity: 0.4; }
+  100% { transform: translateX(0) rotate(180deg) translateY(30px); opacity: 0; }
+}
+@keyframes dmgFloatUp {
+  0%   { opacity: 1; transform: translate(-50%, 0) scale(0.5); }
+  30%  { opacity: 1; transform: translate(-50%, -20px) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -60px) scale(0.8); }
+}
+@keyframes slashAppear {
+  0%   { opacity: 0; transform: scale(0) rotate(-45deg); }
+  30%  { opacity: 1; transform: scale(1.5) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1) rotate(10deg); }
+}
+@keyframes screenShake {
+  0%,100% { transform: translateX(0); }
+  10%  { transform: translateX(-6px) translateY(2px); }
+  30%  { transform: translateX(6px) translateY(-2px); }
+  50%  { transform: translateX(-4px); }
+  70%  { transform: translateX(4px); }
+  90%  { transform: translateX(-2px); }
+}
+@keyframes sparkleParticle {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0); }
+}
+@keyframes victoryGlow {
+  0%,100% { box-shadow: 0 0 10px rgba(255,215,0,0.3); }
+  50%  { box-shadow: 0 0 40px rgba(255,215,0,0.8), 0 0 80px rgba(255,100,0,0.4); }
+}
+.dog-charging { animation: dogChargeForward 0.5s ease-out; }
+.boss-recoil { animation: bossRecoil 0.5s ease-out; }
+.boss-dying { animation: bossDeath 1.2s ease-in forwards; }
+.boss-attacking-dog { animation: bossAttackDog 0.6s ease-out; }
+.dog-recoil { animation: dogHitRecoil 0.7s ease-out forwards; }
+.dog-dead { animation: dogDeath 1s ease-out forwards; }
+.dmg-float { animation: dmgFloatUp 1.5s ease-out forwards; }
+.slash-effect { animation: slashAppear 0.4s ease-out forwards; }
+.screen-shaking { animation: screenShake 0.5s ease-out; }
+.victory-glow { animation: victoryGlow 1s ease-in-out infinite; }
+.sparkle { animation: sparkleParticle 0.8s ease-out forwards; }
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .flex-row { flex-direction: column; }
+  .flip-card { height: 340px !important; }
+  .card-modal { max-width: 95vw; padding: 20px; }
+  body { font-size: 13px; }
+}
+/* ── Gallery Card Modal ── */
+.card-modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,10,30,0.85); z-index: 1000; justify-content: center; align-items: center;
+  animation: fadeIn 0.3s; }
+.card-modal-overlay.active { display: flex; }
+.card-modal { background: var(--surface); border-radius: 16px; padding: 32px;
+  max-width: 500px; width: 90%; max-height: 85vh; overflow-y: auto;
+  animation: modalPopIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; text-align: center; }
+@keyframes modalPopIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.card-modal-close { position: absolute; top: 12px; right: 16px;
+  background: none; border: none; color: var(--text2); font-size: 1.5rem;
+  cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+.card-modal-close:hover { background: var(--surface2); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     Header
+     ═══════════════════════════════════════════ -->
+<div class="header">
+  <div>
+    <h1>🧬 2048 策略进化竞技场</h1>
+    <div class="subtitle">Strategy Evolution Arena — 让策略在对抗中进化</div>
+  </div>
+  <div style="text-align:right;">
+    <span id="wsStatus" style="color:var(--danger);">⬤ 离线</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     Tab Navigation
+     ═══════════════════════════════════════════ -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="game">🎮 游戏</button>
+  <button class="tab-btn" data-tab="arena">🏟️ 竞技场</button>
+  <button class="tab-btn" data-tab="evolution">🧬 进化</button>
+  <button class="tab-btn" data-tab="report">📊 报告</button>
+  <button class="tab-btn" data-tab="gallery">🎭 图鉴</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════════════════════════════════
+       Tab 1: Game
+       ═══════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-game">
+    <div class="game-layout">
+
+      <!-- 左侧: 棋盘 -->
+      <div class="board-container">
+        <div class="board-header">
+          <div class="score-box"><div class="label">得分</div><div class="value" id="score">0</div></div>
+          <div class="score-box"><div class="label">最大数字</div><div class="value" id="maxTile">0</div></div>
+          <div class="score-box"><div class="label">步数</div><div class="value" id="moves">0</div></div>
+          <div class="score-box"><div class="label">状态</div><div class="value" id="status">--</div></div>
+        </div>
+
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <div class="board-controls">
+          <button class="btn primary" onclick="newGame()">🔄 新游戏</button>
+          <button class="btn" onclick="undoMove()">↩ 悔棋</button>
+          <button class="btn accent2" id="btnHint" onclick="toggleHint()" style="display:none;">💡 开启辅助</button>
+          <button class="btn" id="btnAuto" onclick="toggleAuto()" style="display:none;">🤖 自动演示</button>
+          <button class="btn" id="btnHelp" onclick="toggleHelp()" style="display:none;">❓ 说明</button>
+          <span style="color:var(--text2);font-size: 1.08rem;line-height:2.4;">
+            方向键 <span class="hotkey">↑↓←→</span> 操作 &nbsp;|&nbsp; <span class="hotkey">H</span> 获取提示 &nbsp;|&nbsp; <span class="hotkey">A</span> 自动
+          </span>
+        </div>
+
+        <div class="mode-selector">
+          <button class="mode-btn active" data-mode="normal" onclick="switchMode('normal', this)">🎯 标准</button>
+          <button class="mode-btn" data-mode="dark" onclick="switchMode('dark', this)">💣 暗黑</button>
+          <button class="mode-btn" data-mode="decay" onclick="switchMode('decay', this)">☣️ 腐烂</button>
+          <button class="mode-btn" data-mode="zombie" onclick="switchMode('zombie', this)">🧟 僵尸</button>
+        </div>
+      </div>
+
+      <!-- 右侧: 辅助面板 -->
+      <div class="hint-panel" id="hintPanel">
+        <h3>🤖 策略参谋团</h3>
+        <div id="strategySelector" style="margin-bottom:8px;padding:8px;background:var(--surface2);border-radius:8px;font-size:0.78rem;max-height:180px;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:700;color:var(--accent2);">选择策略</span>
+            <button onclick="toggleAllStrategies()" style="background:none;border:1px solid var(--border);color:var(--text2);border-radius:4px;cursor:pointer;font-size:0.7rem;padding:1px 6px;">全选/取消</button>
+          </div>
+          <div id="strategyChecks" style="display:flex;flex-wrap:wrap;gap:3px;"></div>
+        </div>
+        <div id="hintContent" class="panel-placeholder">
+          勾选策略 + 按 <span class="hotkey">H</span> 获取投票建议<br>
+          <small>按 <span class="hotkey">A</span> Bitboard 自动演示 (可达2048+)</small>
+        </div>
+      </div>
+
+      <!-- Boss Battle Panel -->
+      <div id="bossPanel" style="background:var(--surface2);border-radius:12px;padding:14px;margin-top:12px;border:2px solid var(--border);position:relative;overflow:hidden;">
+        <h3 style="margin:0 0 10px;font-size:1.1rem;">⚔️ Boss 战斗</h3>
+        <div id="bossBar" style="display:flex;align-items:center;gap:8px;position:relative;">
+          <img id="dogWarriorImg" src="/data/images/dog_warrior.png" onerror="this.style.display='none'" style="width:48px;height:48px;object-fit:contain;" alt="刀盾狗">
+          <span id="dogWarrior" style="font-size:2rem;transition:transform 0.15s;" title="刀盾狗">🐕</span>
+          <div style="flex:1;height:22px;background:#333;border-radius:11px;overflow:hidden;position:relative;">
+            <div id="bossHPFill" style="height:100%;background:linear-gradient(90deg,#e74c3c,#e74c3c 60%,#f39c12 80%,#2ecc71);width:100%;border-radius:11px;transition:width 0.5s ease-out;"></div>
+            <div id="bossHPLabel" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.8rem;font-weight:800;text-shadow:0 1px 2px #000;">BOSS HP: 2048</div>
+          </div>
+          <span id="bossMonster" style="font-size:2rem;transition:transform 0.15s;" title="BOSS">👾</span>
+          <img id="bossImg" src="/data/images/boss_monster.png" onerror="this.style.display='none'" style="width:48px;height:48px;object-fit:contain;" alt="Boss">
+          <div id="dmgPopup" style="display:none;position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:1.3rem;font-weight:900;color:#ff6b6b;pointer-events:none;z-index:10;text-shadow:0 0 8px #ff0000;"></div>
+        </div>
+        <div style="margin-top:6px;font-size:0.8rem;color:var(--text2);text-align:center;">
+          最大数字 <b id="bossCurrentTile" style="color:var(--accent2);">0</b> / 目标 <b style="color:#ffd700;">2048</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       Tab 2: Arena
+       ═══════════════════════════════════════════ -->
+
+  <div class="tab-panel" id="tab-arena">
+    <div class="placeholder-card">
+      <h3>策略排行榜</h3>
+      <div id="arenaRanking" style="color:var(--text2);">加载中...</div>
+    </div>
+    <div class="chart-container" id="arenaChart" style="height:400px;"></div>
+    <div class="flex-row">
+      <div class="placeholder-card"><h4>策略维度雷达</h4><div class="chart-container" id="arenaRadar" style="height:380px;"></div></div>
+      <div class="placeholder-card"><h4>对战详情</h4><div id="arenaMatches" style="color:var(--text2);font-size: 1.02rem;max-height:380px;overflow-y:auto;">加载中...</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-evolution">
+    <div class="placeholder-card" style="text-align:center;">
+      <h3>遗传算法进化监控</h3>
+      <p id="gaStatus" style="color:var(--text2);">加载进化数据中...</p>
+    </div>
+    <div class="chart-container" id="evoChart" style="height:420px;"></div>
+    <div class="flex-row">
+      <div class="placeholder-card"><h4>进化树</h4><canvas id="evoTreeCanvas" width="500" height="300" style="max-width:100%;background:#1a1a2e;border-radius:8px;"></canvas></div>
+      <div class="placeholder-card"><h4>冠军基因</h4><div id="championWeights" style="color:var(--text2);font-size: 1.02rem;line-height:1.6;">等待数据...</div></div>
+      <div class="placeholder-card"><h4>进化 vs 手工</h4><div id="comparisonBox" style="color:var(--text2);font-size: 1.02rem;line-height:1.6;">等待数据...</div></div>
+    </div>
+    <div class="flex-row">
+      <div class="placeholder-card"><h4>权重雷达图</h4><div class="chart-container" id="weightRadar" style="height:350px;"></div></div>
+      <div class="placeholder-card"><h4>多样性变化</h4><div class="chart-container" id="diversityChart" style="height:350px;"></div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-report">
+    <div class="placeholder-card">
+      <h3>策略对比报告</h3>
+      <div id="reportContent" style="color:var(--text2);">加载中...</div>
+    </div>
+    <div class="flex-row">
+      <div class="placeholder-card"><h4>消融实验 - 维度贡献度</h4><div class="chart-container" id="ablationChart" style="height:350px;"></div></div>
+      <div class="placeholder-card"><h4>分数分布</h4><div class="chart-container" id="distChart" style="height:350px;"></div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-gallery">
+    <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+      <div style="color:var(--text2);text-align:center;grid-column:1/-1;padding:40px;">加载人格卡牌...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div id="helpOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:200;justify-content:center;align-items:center;" onclick="if(event.target===this)toggleHelp()">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-size: 1.71rem;color:var(--accent2);">2048 策略进化竞技场 — 使用说明</h3>
+      <button onclick="toggleHelp()" style="background:none;border:none;color:var(--text2);font-size: 1.71rem;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="font-size: 1.25rem;line-height:1.8;color:var(--text);">
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">⌨️ 操作方式</h4>
+      <table style="width:100%;font-size: 1.16rem;"><tr><td style="padding:4px 12px 4px 0;width:40%;"><b>↑ ↓ ← →</b></td><td>移动方块</td></tr>
+      <tr><td><b>H</b></td><td>刷新策略参谋团</td></tr>
+      <tr><td><b>A</b></td><td>AI 自动演示</td></tr>
+      <tr><td><b>U</b></td><td>悔棋</td></tr>
+      <tr><td><b>R</b></td><td>新游戏</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">🎯 游戏模式</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:25%;"><b>标准</b></td><td>经典 2048 规则，合并相同数字达到 2048</td></tr>
+      <tr><td><b>💣 暗黑</b></td><td>随机出现炸弹方块，触发后十字爆炸</td></tr>
+      <tr><td><b>☣️ 腐烂</b></td><td>未参与合并的方块会逐步降级消失</td></tr>
+      <tr><td><b>🧟 僵尸</b></td><td>带倒计时方块到期变为障碍物</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">📊 五个面板</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:22%;"><b>🎮 游戏</b></td><td>手动/自动操作，H 键参谋团推荐方向</td></tr>
+      <tr><td><b>🏟️ 竞技场</b></td><td>淘汰赛对阵图 + 策略能力雷达</td></tr>
+      <tr><td><b>🧬 进化</b></td><td>遗传算法适应度曲线 + 权重进化 + 多样性</td></tr>
+      <tr><td><b>📊 报告</b></td><td>策略对战统计 + 消融实验 + 得分对比</td></tr>
+      <tr><td><b>🎭 图鉴</b></td><td>14 种策略 MBTI 人格卡牌 + 3D 翻转</td></tr>
+      <tr><td><b>⚔️ Boss战斗</b></td><td>刀盾狗 vs 八嘎呀路狗，最大数字增加触发攻击</td></tr>
+      <tr><td><b>🗳️ 策略选择</b></td><td>参谋团上方多选框，1-10 策略自由组合投票</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">📐 游戏规则</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:28%;"><b>计分</b></td><td>相同数字合并时累加（2+2=4 分，4+4=8 分，以此类推）</td></tr>
+      <tr><td><b>新方块</b></td><td>每步在随机空格生成 2（90%）或 4（10%）</td></tr>
+      <tr><td><b>胜利条件</b></td><td>合成 2048 方块，可继续挑战更高数字</td></tr>
+      <tr><td><b>失败条件</b></td><td>棋盘满且无可合并相邻方块</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">⏱️ 步数上限</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:28%;"><b>标准 / 暗黑 / 僵尸</b></td><td>无限制（直到无合法移动）</td></tr>
+      <tr><td><b>腐烂</b></td><td>2000 步（方块持续降级，需要上限）</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">⚙️ 变异模式详解</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:28%;"><b>💣 暗黑模式</b></td><td>每 8~15 步随机出现炸弹方块；15% 概率触发十字爆炸，周围方块降为 1/4</td></tr>
+      <tr><td><b>☣️ 腐烂模式</b></td><td>未参与合并的方块累计腐烂步数，超阈值后降级（256→128→64→…）；阈值随步数加速：初始 8 步，每 150 步减 1，最低 2 步</td></tr>
+      <tr><td><b>🧟 僵尸模式</b></td><td>每 20~30 步出现计时方块（倒计时 8~15 步），到期变为障碍物（💀），相邻方块合并时震碎清除</td></tr></table>
+
+      <h4 style="color:var(--accent2);margin:14px 0 6px;">🧠 策略评级</h4>
+      <table style="width:100%;font-size: 1.16rem;">
+      <tr><td style="padding:4px 12px 4px 0;width:18%;"><b>S 级</b></td><td>可达2048+：Bitboard(74%) / MCTS v2 / BitboardFast / GeneticExpectimax</td></tr>
+      <tr><td><b>A 级</b></td><td>可达1024：Adaptive / Genetic</td></tr>
+      <tr><td><b>B 级</b></td><td>可达512：Corner / Snake / Greedy / MaxEmpty</td></tr>
+      <tr><td><b>C 级</b></td><td>基础：EvalFunction / Expectimax / NTuple2048 / NTupleExpectimax</td></tr></table>
+      <tr><td><b>C 级</b></td><td>评估函数/Expectimax/N-Tuple：搜索、打分或查表决策</td></tr>
+      <tr><td><b>B 级</b></td><td>经典启发式：Corner/Snake/Greedy/MaxEmpty（毫秒级）</td></tr>
+      <tr><td><b>A 级</b></td><td>进化/自适应：GA 权重或阶段切换（可达 1024）</td></tr>
+      <tr><td><b>S 级</b></td><td>位板引擎：Bitboard 深度 Expectimax + frank-deng 启发式（74% 胜率）</td></tr></table>
+
+      <div style="margin-top:16px;padding:10px;background:var(--surface2);border-radius:6px;font-size: 1.08rem;color:var(--text2);">
+        💡 <b>提示</b>：按 <b>H</b> 参谋团（10 策略多选投票）。按 <b>A</b> Bitboard 深度自动演示（可达2048+，不停止）。达到 2048 后继续冲高分。游戏结束自动生成赛后日记。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <span>方向键玩家 &nbsp;|&nbsp; <span class="hotkey">A</span> AI演示 &nbsp;|&nbsp; <span class="hotkey">H</span> 提示 &nbsp;|&nbsp; <span class="hotkey">R</span> 新游戏 &nbsp;|&nbsp; <span class="hotkey">U</span> 悔棋 &nbsp;|&nbsp; Bitboard 74%胜率</span>
+  <span id="wsLatency">--</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     JavaScript
+     ═══════════════════════════════════════════════ -->
+<!-- Card Detail Modal -->
+<div class="card-modal-overlay" id="cardModal" onclick="closeCardModal(event)">
+  <div class="card-modal" id="cardModalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// Configuration
+// ═══════════════════════════════════════
+// 自动适配：本地用 ws://localhost:8000，隧道用 wss://同域名（ngrok 转发）
+const WS_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'ws://localhost:8000/ws/game'
+  : 'wss://' + window.location.host + '/ws/game';
+const CANVAS_SIZE = 400;
+const CELL_SIZE = CANVAS_SIZE / 4;
+
+// ═══════════════════════════════════════
+// State
+// ═══════════════════════════════════════
+let ws = null;
+let gameState = null;
+let hintEnabled = false;
+let currentMode = 'normal';
+let autoPlaying = false;
+let autoTimer = null;
+let lastHintDir = null;
+
+// ═══════════════════════════════════════
+// Canvas Setup
+// ═══════════════════════════════════════
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Tile colors map
+const tileColors = {
+  0:    { bg: '#2d2d44', text: '#ffffff' },
+  2:    { bg: '#eee4da', text: '#776e65' },
+  4:    { bg: '#ede0c8', text: '#776e65' },
+  8:    { bg: '#f2b179', text: '#f9f6f2' },
+  16:   { bg: '#f59563', text: '#f9f6f2' },
+  32:   { bg: '#f67c5f', text: '#f9f6f2' },
+  64:   { bg: '#f65e3b', text: '#f9f6f2' },
+  128:  { bg: '#edcf72', text: '#f9f6f2' },
+  256:  { bg: '#edcc61', text: '#f9f6f2' },
+  512:  { bg: '#edc850', text: '#f9f6f2' },
+  1024: { bg: '#edc53f', text: '#f9f6f2' },
+  2048: { bg: '#edc22e', text: '#f9f6f2' },
+  4096: { bg: '#ff6b6b', text: '#f9f6f2' },
+  8192: { bg: '#ff3838', text: '#f9f6f2' },
+};
+
+function drawBoard(state) {
+  if (!state) return;
+  const grid = state.grid;
+  ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const val = grid[r][c];
+      const x = c * CELL_SIZE + 4;
+      const y = r * CELL_SIZE + 4;
+      const w = CELL_SIZE - 8;
+      const h = CELL_SIZE - 8;
+      const radius = 8;
+
+      // Cell background
+      const colorInfo = tileColors[val] || { bg: '#1a1a2e', text: '#fff' };
+      ctx.fillStyle = colorInfo.bg;
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.fill();
+
+      // Obstacle (zombie mode)
+      if (val === -1) {
+        ctx.fillStyle = '#555';
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h / 2, w * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#333';
+        ctx.font = `${w * 0.4}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💀', x + w / 2, y + h / 2);
+        continue;
+      }
+
+      // Bomb marker (dark mode)
+      if (state.bomb_positions && state.bomb_positions.some(p => p[0] === r && p[1] === c)) {
+        ctx.fillStyle = '#ff6b6b';
+        ctx.beginPath();
+        ctx.arc(x + w - 10, y + 10, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💣', x + w - 10, y + 10);
+      }
+
+      // Number
+      if (val > 0) {
+        ctx.fillStyle = colorInfo.text;
+        const fontSize = val >= 10000 ? '20px' : val >= 1000 ? '26px' : val >= 100 ? '36px' : '40px';
+        ctx.font = `bold ${fontSize} 'Segoe UI', 'Microsoft YaHei'`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(val, x + w / 2, y + h / 2);
+      }
+    }
+  }
+
+  // Zombie timer overlay
+  if (state.zombie_timers) {
+    for (const [key, remaining] of Object.entries(state.zombie_timers)) {
+      const [r, c] = key.split(',').map(Number);
+      const x = c * CELL_SIZE + CELL_SIZE - 18;
+      const y = r * CELL_SIZE + CELL_SIZE - 14;
+      ctx.fillStyle = remaining <= 3 ? '#ff6b6b' : '#fdcb6e';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`⏱${remaining}`, x, y);
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+// UI Update
+// ═══════════════════════════════════════
+// Boss battle state
+var _bossHP = 2048;
+var _lastMaxTile = 0;
+var _bossDefeated = false;
+
+function updateUI(state) {
+  if (!state) return;
+  document.getElementById('score').textContent = state.score;
+  document.getElementById('maxTile').textContent = state.max_tile;
+  document.getElementById('moves').textContent = state.moves;
+  const statusMap = { playing: '游戏中', won: '🎉 胜利!', lost: 'Game Over' };
+  document.getElementById('status').textContent = statusMap[state.status] || state.status;
+
+  const statusEl = document.getElementById('status');
+  if (state.status === 'lost') statusEl.style.color = 'var(--danger)';
+  else if (state.status === 'won') statusEl.style.color = 'var(--success)';
+  else statusEl.style.color = 'var(--text)';
+
+  // Boss battle update
+  updateBossBattle(state);
+}
+
+function updateBossBattle(state) {
+  if (_bossDefeated) return;
+  var mt = state.max_tile || 0;
+
+  // Dog attacks when max tile increases
+  if (mt > _lastMaxTile && _lastMaxTile > 0) {
+    var dmg = mt - _lastMaxTile;
+    dogAttackBoss(dmg);
+  }
+
+  _lastMaxTile = mt;
+  _bossHP = Math.max(0, 2048 - mt);
+  document.getElementById('bossCurrentTile').textContent = mt;
+
+  // Update HP bar
+  var hpPct = (_bossHP / 2048) * 100;
+  var fill = document.getElementById('bossHPFill');
+  var label = document.getElementById('bossHPLabel');
+  fill.style.width = hpPct + '%';
+  label.textContent = 'BOSS HP: ' + _bossHP;
+
+  // Color change based on HP
+  if (hpPct < 25) fill.style.background = 'linear-gradient(90deg,#e74c3c,#c0392b)';
+  else if (hpPct < 50) fill.style.background = 'linear-gradient(90deg,#e74c3c,#f39c12)';
+  else fill.style.background = 'linear-gradient(90deg,#e74c3c,#f39c12 60%,#2ecc71)';
+
+  // Boss defeated!
+  if (mt >= 2048 && !_bossDefeated) {
+    _bossDefeated = true;
+    bossDefeated();
+  }
+
+  // Game over = boss kills dog
+  if (state.status === 'lost' && !_bossDefeated) {
+    bossKillsDog();
+  }
+}
+
+function dogAttackBoss(dmg) {
+  var dog = document.getElementById('dogWarriorImg') || document.getElementById('dogWarrior');
+  var boss = document.getElementById('bossImg') || document.getElementById('bossMonster');
+  var popup = document.getElementById('dmgPopup');
+  var bar = document.getElementById('bossBar');
+  var panel = document.getElementById('bossPanel');
+  var barRect = bar.getBoundingClientRect();
+  var dw = dog.offsetWidth || 80;
+  var dh = dog.offsetHeight || 60;
+
+  // 原狗完全消失 (无 ghost)
+  dog.style.opacity = '0';
+
+  // 创建冲锋克隆体 (fixed定位, 脱离布局)
+  var charger = document.createElement('img');
+  charger.src = '/data/images/dog_idle.png';
+  charger.style.cssText = 'position:fixed;z-index:100;width:' + dw + 'px;' +
+    'left:' + (barRect.left + 5) + 'px;top:' + (barRect.top + (barRect.height - dh)/2) + 'px;' +
+    'pointer-events:none;';
+  document.body.appendChild(charger);
+
+  var startLeft = barRect.left + 5;
+  var endLeft = barRect.right - dw - 55;
+  var totalDist = endLeft - startLeft;
+
+  // 跑步帧循环 (脚在动)
+  var runFrames = ['/data/images/dog_run1.png','/data/images/dog_run2.png','/data/images/dog_run3.png','/data/images/dog_run2.png'];
+  var ri = 0;
+  var runTimer = setInterval(function() { charger.src = runFrames[ri % 4]; ri++; }, 80);
+
+  // 冲锋前进
+  var steps = 8, si = 0;
+  var chargeTimer = setInterval(function() {
+    si++;
+    var p = si / steps;
+    charger.style.left = (startLeft + totalDist * p) + 'px';
+    charger.style.transform = 'translateY(' + (Math.sin(p * Math.PI * 4) * 4) + 'px)';
+    if (si >= steps) {
+      clearInterval(chargeTimer);
+      clearInterval(runTimer);
+      // 接近Boss → dog2 攻击姿态 + 音效
+      charger.src = '/data/images/dog_preatk.png';
+      if (_currentAudio) { _currentAudio.pause(); _currentAudio = null; }
+      var dogAudio = new Audio('/data/images/dog_attack.mp3');
+      dogAudio.volume = 0.6;
+      dogAudio.play().catch(function(){});
+      _currentAudio = dogAudio;
+      setTimeout(function() {
+        charger.src = '/data/images/dog_strike.png';
+        charger.style.transform = 'scale(1.2)';
+        popup.style.display = 'block';
+        popup.textContent = '-' + dmg;
+        popup.classList.remove('dmg-float');
+        void popup.offsetWidth;
+        popup.classList.add('dmg-float');
+        spawnSlashParticles(bar, boss);
+        boss.classList.remove('boss-recoil');
+        void boss.offsetWidth;
+        boss.classList.add('boss-recoil');
+        if (dmg >= 256) {
+          panel.classList.remove('screen-shaking');
+          void panel.offsetWidth;
+          panel.classList.add('screen-shaking');
+        }
+        if (dmg >= 1024) spawnSparkles(bar);
+      }, 100);
+      // 撤退
+      setTimeout(function() {
+        charger.src = '/data/images/dog_return.png';
+        charger.style.transform = 'scale(1)';
+        charger.style.transition = 'left 0.3s ease-out';
+        charger.style.left = startLeft + 'px';
+      }, 450);
+      // 清理 + Boss 反应 (狗回位后 Boss 才动, 音效错开)
+      setTimeout(function() {
+        charger.remove();
+        dog.style.opacity = '1';
+        popup.style.display = 'none';
+        // 延迟300ms等狗音频结束再播Boss音频
+        setTimeout(function() {
+          playBossHitReaction();
+        }, 300);
+      }, 800);
+    }
+  }, 40);
+}
+
+var _bossAnimTimer = null;
+var _currentAudio = null;
+function playBossHitReaction() {
+  var boss = document.getElementById('bossImg') || document.getElementById('bossMonster');
+  if (!boss || boss.tagName !== 'IMG') return;
+  var bossEmoji = document.getElementById('bossMonster');
+
+  // 停止当前音频, 播Boss音频
+  if (_currentAudio) { _currentAudio.pause(); _currentAudio = null; }
+  var audio = new Audio('/data/images/boss_hit.mp3');
+  audio.volume = 0.7;
+  audio.play().catch(function(){});
+  _currentAudio = audio;
+
+  // Boss GIF 帧动画 (11帧, 100ms/帧)
+  var frameIdx = 0;
+  var totalFrames = 11;
+  if (_bossAnimTimer) clearInterval(_bossAnimTimer);
+  // 保存原始 src
+  var origSrc = boss.src;
+  _bossAnimTimer = setInterval(function() {
+    if (frameIdx < totalFrames) {
+      boss.src = '/data/images/boss_frame' + frameIdx + '.png';
+      frameIdx++;
+    } else {
+      clearInterval(_bossAnimTimer);
+      _bossAnimTimer = null;
+      boss.src = '/data/images/boss_frame0.png';  // 回到 idle
+    }
+  }, 100);
+}
+
+function spawnSlashParticles(container, target) {
+  // Create slash marks
+  for (var i = 0; i < 3; i++) {
+    var slash = document.createElement('div');
+    slash.className = 'slash-effect';
+    slash.style.cssText = 'position:absolute;font-size:' + (1.5 + Math.random()) + 'rem;' +
+      'color:#fff;pointer-events:none;z-index:20;' +
+      'top:' + (10 + Math.random() * 30) + 'px;' +
+      'right:' + (10 + Math.random() * 40) + 'px;' +
+      'text-shadow:0 0 10px #ff6b6b,0 0 20px #ff0000;';
+    slash.textContent = ['⚔️', '💥', '✨'][i];
+    container.appendChild(slash);
+    setTimeout(function() { slash.remove(); }, 400);
+  }
+}
+
+function spawnSparkles(container) {
+  for (var i = 0; i < 12; i++) {
+    var sp = document.createElement('div');
+    sp.className = 'sparkle';
+    var angle = Math.random() * Math.PI * 2;
+    var dist = 20 + Math.random() * 40;
+    sp.style.cssText = 'position:absolute;width:6px;height:6px;background:' +
+      ['#ffd700','#ff6b6b','#ff9f43','#fff'][i%4] + ';border-radius:50%;' +
+      'pointer-events:none;z-index:20;' +
+      'top:50%;left:50%;' +
+      '--sx:' + (Math.cos(angle)*dist) + 'px;' +
+      '--sy:' + (Math.sin(angle)*dist) + 'px;';
+    container.appendChild(sp);
+    setTimeout(function() { sp.remove(); }, 800);
+  }
+}
+
+function bossDefeated() {
+  var boss = document.getElementById('bossImg') || document.getElementById('bossMonster');
+  var dog = document.getElementById('dogWarriorImg') || document.getElementById('dogWarrior');
+  var label = document.getElementById('bossHPLabel');
+  var panel = document.getElementById('bossPanel');
+
+  label.textContent = 'VICTORY! 2048!';
+  label.style.cssText = 'color:#ffd700;font-size:1.1rem;font-weight:900;';
+
+  // Boss death animation
+  boss.classList.add('boss-dying');
+
+  // Victory glow
+  panel.classList.add('victory-glow');
+
+  // Celebration sparkles
+  var bar = document.getElementById('bossBar');
+  for (var round = 0; round < 3; round++) {
+    setTimeout(function() { spawnSparkles(bar); }, round * 300);
+  }
+
+  // Boss disappears
+  setTimeout(function() {
+    boss.style.opacity = '0';
+    boss.style.transform = 'scale(0)';
+  }, 1200);
+
+  // Dog celebrates
+  dog.style.transform = 'scale(1.3) rotate(-5deg)';
+  setTimeout(function() { dog.style.transform = 'scale(1)'; }, 300);
+}
+
+function bossKillsDog() {
+  var dog = document.getElementById('dogWarriorImg') || document.getElementById('dogWarrior');
+  var boss = document.getElementById('bossImg') || document.getElementById('bossMonster');
+  var label = document.getElementById('bossHPLabel');
+  var panel = document.getElementById('bossPanel');
+
+  label.textContent = 'GAME OVER...';
+  label.style.cssText = 'color:#e74c3c;font-size:1rem;font-weight:900;';
+
+  // 播放 Boss GIF 动画 + 音频
+  if (_bossAnimTimer) clearInterval(_bossAnimTimer);
+  var frameIdx = 0, totalFrames = 11;
+  _bossAnimTimer = setInterval(function() {
+    if (frameIdx < totalFrames) {
+      boss.src = '/data/images/boss_frame' + frameIdx + '.png';
+      frameIdx++;
+    } else {
+      clearInterval(_bossAnimTimer);
+      _bossAnimTimer = null;
+    }
+  }, 100);
+
+  // 停止当前音频, 播Boss击杀音频
+  if (_currentAudio) { _currentAudio.pause(); _currentAudio = null; }
+  var audio = new Audio('/data/images/boss_hit.mp3');
+  audio.volume = 0.8;
+  audio.play().catch(function(){});
+  _currentAudio = audio;
+
+  // 狗被击倒
+  setTimeout(function() {
+    dog.classList.add('dog-dead');
+  }, 400);
+
+  // 红光
+  panel.style.transition = 'box-shadow 0.5s';
+  panel.style.boxShadow = 'inset 0 0 60px rgba(255,0,0,0.5)';
+  setTimeout(function() {
+    panel.style.boxShadow = 'none';
+    // Boss 回到 idle
+    if (boss && boss.tagName === 'IMG') boss.src = '/data/images/boss_frame0.png';
+  }, 1500);
+}
+
+function resetBossBattle() {
+  _bossHP = 2048;
+  _lastMaxTile = 0;
+  _bossDefeated = false;
+  var fill = document.getElementById('bossHPFill');
+  var label = document.getElementById('bossHPLabel');
+  var dog = document.getElementById('dogWarriorImg');
+  var boss = document.getElementById('bossImg');
+  var dogEmoji = document.getElementById('dogWarrior');
+  var bossEmoji = document.getElementById('bossMonster');
+  var panel = document.getElementById('bossPanel');
+
+  fill.style.width = '100%';
+  fill.style.background = 'linear-gradient(90deg,#e74c3c,#f39c12 60%,#2ecc71)';
+  label.textContent = 'BOSS HP: 2048';
+  label.style.cssText = 'color:#fff;font-size:0.8rem;font-weight:800;';
+  panel.style.boxShadow = 'none';
+  panel.classList.remove('victory-glow');
+
+  if (dog) { dog.style.cssText = ''; dog.className = ''; dog.style.filter = ''; }
+  if (boss) { boss.style.cssText = ''; boss.className = ''; boss.style.filter = ''; }
+  if (dogEmoji) { dogEmoji.style.cssText = ''; dogEmoji.className = ''; }
+  if (bossEmoji) { bossEmoji.style.cssText = ''; bossEmoji.className = ''; }
+}
+
+// ═══════════════════════════════════════
+// WebSocket
+// ═══════════════════════════════════════
+var _wsPingTimer = null;
+function connectWS() {
+  if (ws && ws.readyState === WebSocket.OPEN) return;
+
+  ws = new WebSocket(WS_URL);
+  // 心跳保活，防止深度搜索时超时断开
+  if (_wsPingTimer) clearInterval(_wsPingTimer);
+  _wsPingTimer = setInterval(function() {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ action: 'ping' }));
+    }
+  }, 10000);
+  document.getElementById('wsStatus').innerHTML = '🟡 连接中...';
+  document.getElementById('wsStatus').style.color = 'var(--warn)';
+
+  ws.onopen = () => {
+    document.getElementById('wsStatus').innerHTML = '🟢 在线';
+    document.getElementById('wsStatus').style.color = 'var(--success)';
+    document.getElementById('btnHint').style.display = '';
+    document.getElementById('btnAuto').style.display = '';
+    document.getElementById('btnHelp').style.display = '';
+    // Request a new game
+    ws.send(JSON.stringify({ action: 'new_game', mode: currentMode }));
+  };
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    switch (msg.type) {
+      case 'game_init':
+        gameState = msg.state;
+        resetBossBattle();
+        lastHintDir = null;
+        _lastHintHTML = '';
+        // 新游戏只重置前端UI状态，不同步服务器
+        hintEnabled = false;
+        document.getElementById('btnHint').textContent = '💡 开启辅助';
+        document.getElementById('btnHint').classList.remove('primary');
+        if (autoPlaying) {
+          autoPlaying = false;
+          document.getElementById('btnAuto').textContent = '🤖 自动演示';
+          document.getElementById('btnAuto').classList.remove('primary');
+          if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+          _autoStepPending = false; _undoPending = false;
+        }
+        document.getElementById('hintContent').innerHTML = '<div class=\"panel-placeholder\">勾选策略 + 按 <span class=\"hotkey\">H</span> 获取投票建议<br><small>按 <span class=\"hotkey\">A</span> Bitboard 自动演示 (可达2048+)</small></div>';
+        drawBoard(gameState);
+        updateUI(gameState);
+        break;
+      case 'move_result':
+        var wasAuto = _autoStepPending;
+        _autoStepPending = false; _undoPending = false;
+        if (wasAuto && !autoPlaying) break;  // 自动演示已停，忽略迟到结果
+        gameState = msg.state;
+        drawBoard(gameState);
+        updateUI(gameState);
+        if (autoPlaying && (gameState.status === 'playing' || gameState.status === 'won')) {
+          autoTimer = setTimeout(autoStep, 100);
+        }
+        if (msg.hint) {
+          renderHintPanel(msg.hint);
+          lastHintDir = msg.hint.best;
+        }
+        break;
+      case 'game_over':
+        gameState = msg.state;
+        drawBoard(gameState);
+        updateUI(gameState);
+        _autoStepPending = false; _undoPending = false;
+        fetchStrategyDiary(msg.state);
+        if (autoPlaying) toggleAuto();
+        break;
+      case 'undo_result':
+        if (msg.state) {
+          gameState = msg.state;
+          drawBoard(gameState);
+          updateUI(gameState);
+          if (msg.hint) renderHintPanel(msg.hint);
+        }
+        break;
+      case 'hint_result':
+        renderHintPanel(msg);
+        if (msg.best) lastHintDir = msg.best;
+        break;
+      case 'hint_toggled':
+        hintEnabled = msg.hint_enabled;
+        break;
+        document.getElementById('btnHint').textContent = hintEnabled ? '💡 关闭辅助' : '💡 开启辅助';
+        document.getElementById('btnHint').classList.toggle('accent2', !hintEnabled);
+        if (hintEnabled) requestHint();
+        break;
+      case 'pong':
+        break;
+      case 'error':
+        console.error('Server error:', msg.message);
+        break;
+    }
+  };
+
+  ws.onclose = () => {
+    document.getElementById('wsStatus').innerHTML = '🔴 离线';
+    document.getElementById('wsStatus').style.color = 'var(--danger)';
+    document.getElementById('btnHint').style.display = 'none';
+    // Auto-reconnect after 2s
+    setTimeout(connectWS, 2000);
+  };
+
+  ws.onerror = () => {
+    ws.close();
+  };
+}
+
+// ═══════════════════════════════════════
+// Actions
+// ═══════════════════════════════════════
+function newGame() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ action: 'new_game', mode: currentMode }));
+  }
+}
+
+function makeMove(direction) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  if (gameState && gameState.status !== 'playing') return;
+  ws.send(JSON.stringify({ action: 'move', direction }));
+}
+
+function undoMove() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ action: 'undo' }));
+  } else {
+    // fallback: 直接调 REST API 悔棋
+    fetch('/api/undo', {method:'POST'}).then(r=>r.json()).then(function(d){
+      if (d.state) { gameState = d.state; drawBoard(gameState); updateUI(gameState); }
+    });
+  }
+}
+
+// ── Strategy Selector ──
+var _selectedStrategies = null; // null = all selected
+var _allStrategyNames = [];
+
+async function loadStrategySelector() {
+  try {
+    var resp = await fetch('/api/strategies');
+    var data = await resp.json();
+    var strategies = data.strategies || data;
+    _allStrategyNames = strategies.map(function(s) { return s.name; });
+    var container = document.getElementById('strategyChecks');
+    var hintWeights = {'BitboardFast':20,'Bitboard':0,'GeneticExpectimax':12,'NTupleExpectimax':8,'Genetic':10,'Greedy':5,'MaxEmpty':5,'Snake':4,'Corner':4,'NTuple2048':3,'EvalFunction':1};
+    var html = '';
+    strategies.forEach(function(s, i) {
+      var w = hintWeights[s.name] || 1;
+      var short = s.name.length > 14 ? s.name.substring(0,12)+'..' : s.name;
+      html += '<label style=\"display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:2px 5px;background:var(--surface);border-radius:4px;\" title=\"'+s.name+' x'+w+'\">' +
+        '<input type=\"checkbox\" checked onchange=\"onStrategyToggle()\" data-name=\"'+s.name+'\" style=\"width:12px;height:12px;\">' +
+        '<span style=\"font-size:0.72rem;\">'+short+'</span>' +
+        '<span style=\"font-size:0.65rem;color:var(--accent2);\">x'+w+'</span></label>';
+    });
+    container.innerHTML = html;
+  } catch(e) { console.log('Strategy selector load failed'); }
+}
+
+function onStrategyToggle() {
+  var checks = document.querySelectorAll('#strategyChecks input[type=checkbox]');
+  var selected = [];
+  checks.forEach(function(cb) { if (cb.checked) selected.push(cb.dataset.name); });
+  // Bitboard 独立：勾选时取消其他
+  if (selected.indexOf('Bitboard') >= 0 && selected.length > 1) {
+    // If Bitboard was just checked, uncheck others
+    checks.forEach(function(cb) {
+      if (cb.dataset.name !== 'Bitboard') cb.checked = false;
+    });
+    selected = ['Bitboard'];
+  }
+  _selectedStrategies = selected.length === checks.length ? null : selected;
+  _lastHintHTML = '';
+  if (hintEnabled && gameState && gameState.status === 'playing') {
+    ws.send(JSON.stringify({ action: 'hint_request' }));
+  }
+  if (_lastHintMsg) renderHintPanel(_lastHintMsg);
+}
+
+function toggleAllStrategies() {
+  var checks = document.querySelectorAll('#strategyChecks input[type=checkbox]');
+  var allChecked = true;
+  checks.forEach(function(cb) { if (!cb.checked) allChecked = false; });
+  checks.forEach(function(cb) { cb.checked = !allChecked; });
+  onStrategyToggle();
+}
+
+var _lastHintMsg = null;
+
+function toggleHint() {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  hintEnabled = !hintEnabled;
+  var btn = document.getElementById('btnHint');
+  if (hintEnabled) {
+    btn.textContent = '💡 关闭辅助';
+    btn.classList.add('primary');
+    requestHint();
+  } else {
+    btn.textContent = '💡 开启辅助';
+    btn.classList.remove('primary');
+    document.getElementById('hintContent').innerHTML = '<div class=\"panel-placeholder\">按 H 键获取 AI 策略建议<br><small>或点击 开启辅助 按钮</small></div>';
+  }
+}
+
+function requestHint() {
+  // Fallback: use REST API if WebSocket not ready
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ action: 'hint_request' }));
+  } else {
+    fetch('/api/hint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(r => r.json()).then(function(d) { renderHintPanel(d); });
+  }
+}
+
+async function fetchStrategyDiary(state) {
+  const container = document.getElementById('hintContent');
+  container.innerHTML = '<div class="panel-placeholder">🤖 AI 正在生成赛后总结...</div>';
+  try {
+    const params = new URLSearchParams({
+      strategy_name: 'Player',
+      score: state.score || 0,
+      max_tile: state.max_tile || 0,
+      moves: state.moves || 0,
+      reached_2048: (state.max_tile || 0) >= 2048,
+      status: state.status || 'lost',
+      mode: state.mode || 'normal'
+    });
+    const resp = await fetch('/api/diary?' + params.toString(), { method: 'POST' });
+    const diary = await resp.json();
+    container.innerHTML = '<div class="hint-card">' +
+      '<div style="font-weight:700;color:var(--accent2);margin-bottom:6px;">📝 ' + diary.title + '</div>' +
+      '<div style="font-size: 1.16rem;color:var(--text2);line-height:1.6;margin-bottom:8px;">' + diary.body + '</div>' +
+      '<div style="font-size: 1.09rem;color:var(--warn);font-style:italic;text-align:right;">—— ' + diary.quote + '</div>' +
+      '</div>';
+  } catch(e) {
+    container.innerHTML = '<div class="panel-placeholder">日记生成失败</div>';
+  }
+}
+
+var _lastHintHTML = '';
+var _hintDebounce = null;
+function renderHintPanel(msg) {
+  _lastHintMsg = msg;
+  const container = document.getElementById('hintContent');
+  if (!msg.suggestions || msg.suggestions.length === 0) {
+    container.innerHTML = '<div class="panel-placeholder">无可用的策略建议</div>';
+    return;
+  }
+  const dirNames = { up: '↑ 上', down: '↓ 下', left: '← 左', right: '→ 右' };
+  // 单选 Bitboard 时只显示说明
+  if (_selectedStrategies && _selectedStrategies.length === 1 && _selectedStrategies[0] === 'Bitboard') {
+    container.innerHTML = '<div class=\"panel-placeholder\" style=\"font-size:0.9rem;line-height:1.6;\">⚡ Bitboard 深度版单步耗时 2-3 秒，不参与实时投票。<br><br>如需<b>多策略投票</b>，请改用 <b>BitboardFast</b>（快速版）；<br>如需<b>深度搜索</b>，单选 Bitboard 后按 <b>A 键</b>自动演示。</div>';
+    return;
+  }
+  var suggestions = msg.suggestions;
+  if (_selectedStrategies && _selectedStrategies.length > 0) {
+    var filtered = suggestions.filter(function(s) { return _selectedStrategies.indexOf(s.strategy) >= 0; });
+    if (filtered.length > 0) suggestions = filtered;
+  }
+  if (!suggestions || suggestions.length === 0) {
+    var msg2 = '所选策略暂无建议，请勾选更多策略';
+    if (_selectedStrategies && _selectedStrategies.indexOf('Bitboard') >= 0) {
+      msg2 = 'Bitboard 深度版因单步耗时较长（2-3秒），不参与实时投票。<br>请改用 BitboardFast（快速版）参与参谋团。';
+    }
+    container.innerHTML = '<div class="panel-placeholder" style="font-size:0.9rem;">' + msg2 + '</div>';
+    return;
+  }
+  var filteredVotes = {};
+  suggestions.forEach(function(s) { filteredVotes[s.direction] = (filteredVotes[s.direction]||0) + (s.weight||1); });
+  const maxVotes = Math.max(...Object.values(filteredVotes), 1);
+  var bestDir = msg.best; var bestCount = 0;
+  for (var d in filteredVotes) { if (filteredVotes[d] > bestCount) { bestCount = filteredVotes[d]; bestDir = d; } }
+
+  let html = '';
+  const sorted = [...suggestions].sort((a, b) => (a.level || 1) - (b.level || 1));
+  for (const s of sorted) {
+    const votes = (filteredVotes && filteredVotes[s.direction]) || (s.weight || 1);
+    const pct = Math.round(votes / maxVotes * 100);
+    const lvl = s.level >= 4 ? '⭐' : s.level >= 3 ? '◆' : s.level >= 2 ? '◇' : '·';
+    var avatarSrc = '/data/images/avatars/' + s.strategy.toLowerCase() + '.png';
+    var weightBadge = (s.weight && s.weight > 1) ? ' <span style=\"background:var(--accent2);color:#000;font-size:0.80rem;padding:1px 6px;border-radius:10px;font-weight:700;\">x' + s.weight + '</span>' : '';
+    html += '<div class="hint-card" style="display:flex;align-items:center;gap:8px;">' +
+      '<img src="' + avatarSrc + '" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="">' +
+      '<div style="flex:1;"><div class="strat-name">' + lvl + ' ' + s.strategy + weightBadge +
+      ' <span style="color:var(--text2);font-size: 1.02rem;">' + (s.level >= 4 ? '⭐' : s.level >= 3 ? '◆' : s.level >= 2 ? '◇' : '·') + '</span></div>' +
+      '<div class="strat-dir">' + (dirNames[s.direction] || s.direction) +
+      (s.reason ? ' <span style="font-size:0.75rem;color:var(--text2);">— ' + s.reason + '</span>' : '') + '</div>' +
+      '<div class="strat-conf"><div class="strat-conf-fill" style="width:' + pct + '%"></div></div>' +
+      '</div></div>';
+  }
+  const bestName = dirNames[bestDir] || bestDir;
+  const totalVotes = Object.values(filteredVotes).reduce(function(a,b){return a+b;}, 0) || 1;
+  const confidence = Math.round(bestCount / totalVotes * 100);
+  html += '<div style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--accent2);">' +
+    '<div style="font-weight:700;color:var(--accent2);margin-bottom:4px;">' +
+    '推荐：<span style="font-size: 1.75rem;">' + bestName + '</span>' +
+    ' <span style="color:var(--text2);font-size: 1.09rem;">(' + confidence + '% 共识)</span>' +
+    '</div></div>';
+  var checkKey = bestDir + '|' + sorted.map(function(s){return s.strategy+':'+s.direction;}).join(',');
+  if (checkKey !== _lastHintHTML) {
+    _lastHintHTML = checkKey;
+    container.innerHTML = html;
+  }
+}
+
+function toggleHelp() {
+  const overlay = document.getElementById('helpOverlay');
+  overlay.style.display = overlay.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function switchMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  newGame();
+}
+
+function toggleAuto() {
+  autoPlaying = !autoPlaying;
+  const btn = document.getElementById('btnAuto');
+  if (autoPlaying) {
+    btn.textContent = '⏸ 停止演示';
+    btn.classList.add('primary');
+    autoStep();
+  } else {
+    btn.textContent = '🤖 自动演示';
+    btn.classList.remove('primary');
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+}
+
+var _autoStepPending = false;
+
+function autoStep() {
+  if (!autoPlaying || !ws || ws.readyState !== WebSocket.OPEN) return;
+  if (!gameState || (gameState.status !== 'playing' && gameState.status !== 'won')) {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    return;
+  }
+  // 等上一个请求完成再发下一个
+  if (_autoStepPending) return;
+  _autoStepPending = true;
+  // 单选: 直接用该策略; 多选: 共识投票
+  if (_selectedStrategies && _selectedStrategies.length === 1) {
+    ws.send(JSON.stringify({ action: 'auto_step', strategy: _selectedStrategies[0] }));
+    return;
+  }
+  if (lastHintDir) { makeMove(lastHintDir); _autoStepPending = false; autoTimer = setTimeout(autoStep, 50); return; }
+  ws.send(JSON.stringify({ action: 'hint_request' }));
+  _autoStepPending = false;
+  autoTimer = setTimeout(autoStep, 500);
+  return;
+}
+
+// WebSocket 消息处理: auto_step 完成后自动继续
+// 在 move_result 处理中清除 _autoStepPending 并触发下一步
+
+// ═══════════════════════════════════════
+// Keyboard
+// ═══════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  // Don't capture if user is typing in an input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  switch (e.key) {
+    case 'ArrowUp':    e.preventDefault(); makeMove('up'); break;
+    case 'ArrowDown':  e.preventDefault(); makeMove('down'); break;
+    case 'ArrowLeft':  e.preventDefault(); makeMove('left'); break;
+    case 'ArrowRight': e.preventDefault(); makeMove('right'); break;
+    case 'h': case 'H':
+      if (!e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        if (!hintEnabled) {
+          toggleHint();
+        } else {
+          requestHint();
+        }
+      }
+      break;
+    case 'a': case 'A':
+      if (!e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAuto(); }
+      break;
+    case 'r': case 'R':
+      if (!e.ctrlKey && !e.metaKey) { e.preventDefault(); newGame(); }
+      break;
+    case 'u': case 'U':
+      if (!e.ctrlKey && !e.metaKey) { e.preventDefault(); undoMove(); }
+      break;
+  }
+});
+
+// ═══════════════════════════════════════
+// Tab Switching
+// ═══════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+
+    // Initialize charts when switching to tab
+    if (btn.dataset.tab === 'arena') { initArenaChart(); loadArenaData(); }
+    if (btn.dataset.tab === 'evolution') { initEvoChart(); loadEvolutionData(); }
+    if (btn.dataset.tab === 'report') { initReportChart(); loadReportData(); }
+    if (btn.dataset.tab === 'gallery') loadGalleryData();
+  });
+});
+
+// ═══════════════════════════════════════
+// Placeholder Charts (Phase 2-4)
+// ═══════════════════════════════════════
+function initArenaChart() {
+  const el = document.getElementById('arenaChart');
+  if (!el || el.dataset.init) return;
+  el.dataset.init = '1';
+  const chart = echarts.init(el);
+  // Load real data from stats
+  fetch('/data/strategy_stats.json?_=' + Date.now()).then(r => r.json()).then(stats => {
+    const names = Object.keys(stats);
+    const scores = names.map(n => stats[n].avg_score || 0);
+    const wins = names.map(n => stats[n].win_rate || 0);
+    chart.setOption({
+      title: { text: '策略得分对比', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+      backgroundColor: '#1a1a2e',
+      grid: { top: 40, left: '3%', right: '4%', bottom: '15%', containLabel: true },
+      xAxis: { type: 'category', data: names, axisLabel: { color: '#9999bb', rotate: 30, fontSize: 10 } },
+      yAxis: { type: 'value', name: '平均分', axisLabel: { color: '#9999bb' } },
+      series: [
+        { name: '平均分', data: scores, type: 'bar',
+          itemStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[
+            {offset:0,color:'#00cec9'},{offset:1,color:'#006c6b'}]) },
+          label: { show: true, position: 'top', color: '#9999bb', fontSize: 10, formatter: p => p.value.toFixed(0) }
+        }
+      ]
+    });
+  });
+}
+
+function initEvoChart() { /* loaded via loadEvolutionData */ }
+function initReportChart() { /* loaded via loadReportData */ }
+
+// ═══════════════════════════════════════
+// Data Loaders for Arena / Evolution / Report / Gallery
+// ═══════════════════════════════════════
+
+async function loadArenaData() {
+  const el = document.getElementById('arenaRanking');
+  if (!el || el.dataset.loaded) return;
+  try {
+    const [stratResp, statsResp, persResp] = await Promise.all([
+      fetch('/api/strategies'),
+      fetch('/data/strategy_stats.json?_=' + Date.now()),
+      fetch('/data/personalities.json?_=' + Date.now())
+    ]);
+    const data = await stratResp.json();
+    const stats = await statsResp.json();
+    const persData = await persResp.json();
+    const persList = persData.personalities || persData;
+    var localRatings = {};
+    persList.forEach(function(p) { localRatings[p.name] = p.rating; });
+    var sorted = [...data.strategies].sort((a,b) =>
+      (stats[b.name]?.avg_score || 0) - (stats[a.name]?.avg_score || 0));
+    let html = '<table style=\"width:100%;border-collapse:collapse;\">' +
+      '<thead><tr style=\"color:var(--accent2);\">' +
+      '<th style=\"width:8%;padding:8px;\">#</th>' +
+      '<th style=\"width:38%;padding:8px;text-align:left;\">策略</th>' +
+      '<th style=\"width:12%;padding:8px;\">评级</th>' +
+      '<th style=\"width:20%;padding:8px;text-align:right;\">平均分</th>' +
+      '<th style=\"width:22%;padding:8px;text-align:right;\">最高块</th>' +
+      '</tr></thead><tbody>';
+    sorted.forEach((s, i) => {
+      var st = stats[s.name] || {};
+      html += '<tr style=\"border-top:1px solid var(--border);\">' +
+        '<td style=\"padding:8px;text-align:center;\">' + (i+1) + '</td>' +
+        '<td style=\"font-weight:600;padding:8px;\">' + s.name + '</td>' +
+        '<td style=\"font-weight:700;text-align:center;padding:8px;\">' + (localRatings[s.name]||'?') + '</td>' +
+        '<td style=\"text-align:right;padding:8px;\">' + (st.avg_score||0).toFixed(0) + '</td>' +
+        '<td style=\"text-align:right;padding:8px;\">' + (st.max_tile_ever||0) + '</td></tr>';
+    });
+    html += '</tbody>';
+    html += '</table>';
+    el.innerHTML = html;
+    el.dataset.loaded = '1';
+  } catch(e) { console.log(e); el.innerHTML = '数据加载失败'; }
+}
+
+async function loadEvolutionData() {
+  try {
+    // Try to load from static data first
+    const resp = await fetch('/data/evolution_history.json?_=' + Date.now());
+    if (!resp.ok) {
+      document.getElementById('gaStatus').textContent = '尚未运行遗传算法，运行 python run_ga.py 后此处将显示进化曲线';
+      return;
+    }
+    const history = await resp.json();
+    document.getElementById('gaStatus').textContent = '进化完成！共 ' + history.length + ' 代';
+
+    // Clear init flags
+    ['evoChart','weightRadar','diversityChart'].forEach(function(id){
+      var el=document.getElementById(id); if(el) delete el.dataset.init;
+    });
+    try { drawEvoTree(history); } catch(e) { console.log('evoTree error:',e); }
+    try { drawWeightRadar(history); } catch(e) { console.log('weightRadar error:',e); }
+    try { drawDiversityChart(history); } catch(e) { console.log('diversity error:',e); }
+
+    // Render evolution chart
+    const el = document.getElementById('evoChart');
+    if (el) {
+      const chart = echarts.getInstanceByDom(el) || echarts.init(el);
+      chart.setOption({
+        title: { text: '适应度进化曲线', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+        backgroundColor: '#1a1a2e',
+        tooltip: { trigger: 'axis' },
+        grid: { top: 44, left: '3%', right: '4%', bottom: '10%', containLabel: true },legend: { top: 24, data: ['最佳','平均','最差'], textStyle: { color: '#9999bb', fontSize: 10 } },
+        xAxis: { type: 'category', data: history.map(h => 'Gen '+h.gen), axisLabel: { color: '#9999bb' } },
+        yAxis: { type: 'value', name: '适应度', axisLabel: { color: '#9999bb' } },
+        series: [
+          { name: '最佳', data: history.map(h => h.best || 0), type: 'line', lineStyle: { color: '#00cec9', width: 2 } },
+          { name: '平均', data: history.map(h => h.avg || 0), type: 'line', lineStyle: { color: '#6c5ce7', width: 1.5 } },
+          { name: '最差', data: history.map(h => h.worst || 0), type: 'line', lineStyle: { color: '#ff6b6b', width: 1, type: 'dashed' } },
+        ]
+      });
+    }
+
+    // Champion weights
+    const best = history[history.length - 1];
+    if (best && best.best_weights) {
+      let wHtml = '';
+      for (const [k, v] of Object.entries(best.best_weights)) {
+        wHtml += k + ': <b>' + v.toFixed(3) + '</b><br>';
+      }
+      document.getElementById('championWeights').innerHTML = wHtml;
+    }
+
+    // Try comparison data
+    try {
+      const compResp = await fetch('/data/comparison.json?_=' + Date.now());
+      if (compResp.ok) {
+        const comp = await compResp.json();
+        var manual = comp.Manual || comp['Manual (default weights)'] || {};
+        var genetic = comp.Genetic || comp['Genetic (evolved weights)'] || {};
+        var bitboard = comp.Bitboard || {};
+        document.getElementById('comparisonBox').innerHTML =
+          '手工: ' + (manual.avg_score || '?') + ' 分<br>' +
+          'GA进化: <b style=\"color:var(--accent2);\">' + (genetic.avg_score || '?') + ' 分</b><br>' +
+          'Bitboard: <b style=\"color:#ffd700;\">' + (bitboard.avg_score || '?') + ' 分</b>';
+      }
+    } catch(e) {}
+  } catch(e) {
+    document.getElementById('gaStatus').textContent = '进化数据加载中...';
+  }
+}
+
+async function loadReportData() {
+  try {
+    const [resp, persResp] = await Promise.all([
+      fetch('/data/strategy_stats.json?_=' + Date.now()),
+      fetch('/data/personalities.json?_=' + Date.now())
+    ]);
+    if (!resp.ok) { document.getElementById('reportContent').innerHTML = '尚未运行统计报告'; return; }
+    const stats = await resp.json();
+    const persData = await persResp.json();
+    const persList = persData.personalities || persData;
+    const ratings = {};
+    persList.forEach(function(p) { ratings[p.name] = p.rating; });
+    let html = '<table style=\"width:100%;border-collapse:collapse;table-layout:fixed;\">' +
+      '<colgroup><col style=\"width:25%\"><col style=\"width:20%\"><col style=\"width:18%\"><col style=\"width:20%\"><col style=\"width:17%\"></colgroup>' +
+      '<tr style=\"color:var(--accent2);\"><th style=\"text-align:left;padding:6px;\">策略</th><th style=\"text-align:right;padding:6px;\">平均分</th><th style=\"text-align:right;padding:6px;\">评分</th><th style=\"text-align:right;padding:6px;\">最大块</th><th style=\"text-align:center;padding:6px;\">评级</th></tr>';
+    // Compute baseline for scoring
+    var baseline = 100;
+    for (const [name, s] of Object.entries(stats)) {
+      var score = Math.min(99, Math.round(Math.log10(Math.max(s.avg_score||1,1)) * 20));
+      html += '<tr style=\"border-top:1px solid var(--border);\">' +
+        '<td style=\"padding:6px;font-weight:600;text-align:left;\">' + name + '</td>' +
+        '<td style=\"padding:6px;text-align:right;\">' + (s.avg_score||0).toFixed(0) + '</td>' +
+        '<td style=\"padding:6px;text-align:right;\">' + score + '%</td>' +
+        '<td style=\"padding:6px;text-align:right;\">' + (s.max_tile_ever||s.avg_max_tile||0).toFixed(0) + '</td>' +
+        '<td style=\"padding:6px;text-align:center;font-weight:700;font-size:1.1rem;\">' + (ratings[name]||'?') + '</td></tr>';
+    }
+    html += '</table>';
+    document.getElementById('reportContent').innerHTML = html;
+  } catch(e) { document.getElementById('reportContent').innerHTML = '数据加载失败'; }
+
+  // Ablation chart
+  drawAblationChart();
+  // Distribution chart
+  drawDistChart();
+}
+
+function drawAblationChart() {
+  const el = document.getElementById('ablationChart');
+  if (!el) return;
+  delete el.dataset.init;
+  const labels = {smoothness:'平滑度',monotonicity:'单调性',empty:'空格',max_corner:'角落最大值',merge_potential:'合并潜力',clustering:'聚集度',corner_preference:'角落选择',snake_pattern:'蛇形模式',depth_weight:'深度偏好',risk_tolerance:'风险容忍'};
+  fetch('/data/ablation.json?_=' + Date.now()).then(r => r.json()).then(data => {
+    const items = data.results || data;
+    const chart = echarts.getInstanceByDom(el) || echarts.init(el);
+    chart.setOption({
+      title: { text: '维度贡献度 (%)', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+      backgroundColor: '#1a1a2e',
+      grid: { top: 40, left: '3%', right: '4%', bottom: '18%', containLabel: true },
+      xAxis: { type: 'category', data: items.map(d => labels[d.dimension]||d.dimension), axisLabel: { color: '#9999bb', rotate: 35, fontSize: 10 } },
+      yAxis: { type: 'value', name: '贡献度 %', axisLabel: { color: '#9999bb' } },
+      series: [{
+        data: items.map(d => ({ value: d.contribution_pct,
+          itemStyle: { color: d.contribution_pct > 0 ? '#00b894' : '#ff6b6b' } })),
+        type: 'bar', label: { show: true, position: 'top', color: '#9999bb', fontSize: 10,
+          formatter: p => p.value.toFixed(1) + '%' }
+      }]
+    });
+  });
+}
+
+function drawDistChart() {
+  const el = document.getElementById('distChart');
+  if (!el || el.dataset.init) return;
+  el.dataset.init = '1';
+  fetch('/data/strategy_stats.json?_=' + Date.now()).then(r => r.json()).then(stats => {
+    const chart = echarts.init(el);
+    const names = Object.keys(stats);
+    chart.setOption({
+      title: { text: '策略得分对比 (' + names.length + ' 策略)', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+      backgroundColor: '#1a1a2e',
+      grid: { top: 48, left: '3%', right: '4%', bottom: '15%', containLabel: true },
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['平均分', '最高分'], top: 22, textStyle: { color: '#9999bb', fontSize: 10 } },
+      xAxis: { type: 'category', data: names, axisLabel: { color: '#9999bb', fontSize: 10 } },
+      yAxis: { type: 'value', axisLabel: { color: '#9999bb' } },
+      series: [
+        { name: '平均分', type: 'bar', data: names.map(n => stats[n].avg_score || 0),
+          itemStyle: { color: '#6c5ce7' } },
+        { name: '最高分', type: 'bar', data: names.map(n => stats[n].best_score || stats[n].max_tile_ever || 0),
+          itemStyle: { color: '#00cec9' } },
+      ]
+    });
+  });
+}
+
+async function loadGalleryData() {
+  const grid = document.getElementById('galleryGrid');
+  if (!grid || grid.dataset.loaded) return;
+  try {
+    const resp = await fetch('/data/personalities.json?_=' + Date.now());
+    if (!resp.ok) {
+      // Try API fallback
+      const apiResp = await fetch('/api/personalities');
+      if (!apiResp.ok) { grid.innerHTML = '<div style=\"color:var(--text2);padding:40px;text-align:center;\">图鉴数据加载失败</div>'; return; }
+      const data = await apiResp.json();
+      _galleryCardsData = data.personalities;
+      renderGalleryCards(data.personalities, grid);
+    } else {
+      const data = await resp.json();
+      const cards = data.personalities || data;
+      _galleryCardsData = cards;
+      renderGalleryCards(cards, grid);
+    }
+    grid.dataset.loaded = '1';
+  } catch(e) {
+    grid.innerHTML = '<div style=\"color:var(--text2);padding:40px;text-align:center;\">图鉴数据加载失败: ' + e.message + '</div>';
+  }
+}
+
+// Evolution tree drawing
+function drawEvoTree(history) {
+  const canvas = document.getElementById('evoTreeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!history || history.length < 2) { ctx.fillStyle='#999';ctx.fillText('Need 2+ generations',120,140); return; }
+
+  const gens = history.length;
+  const padding = 30;
+  const treeW = W - padding * 2;
+  const treeH = H - padding * 2 - 20;
+
+  // Draw tree: each generation has nodes, connect parent-child
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = '#e0e0f0';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+
+  for (let i = 0; i < gens; i++) {
+    const x = padding + (i / (gens - 1)) * treeW;
+    const fitness = history[i].best || history[i].best_fitness || 0;
+    const maxFit = Math.max(...history.map(h => h.best || h.best_fitness || 0));
+    const minFit = Math.min(...history.map(h => h.best || h.best_fitness || 0));
+    const range = maxFit - minFit || 1;
+    const normY = 1 - (fitness - minFit) / range;
+    const y = padding + 10 + normY * (treeH - 30);
+
+    // Node
+    const r = 8 + (fitness / maxFit) * 12;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, '#00cec9');
+    grad.addColorStop(1, '#6c5ce7');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#ccc';
+    ctx.fillText(`G${history[i].gen}`, x, y + r + 14);
+    ctx.fillStyle = '#999';
+    ctx.fillText(`${fitness.toFixed(0)}`, x, y - r - 8);
+
+    // Edge to next generation
+    if (i < gens - 1) {
+      const nx = padding + ((i + 1) / (gens - 1)) * treeW;
+      const nextFit = history[i+1].best_fitness;
+      const nextNormY = 1 - (nextFit - minFit) / range;
+      const ny = padding + 10 + nextNormY * (treeH - 30);
+
+      ctx.strokeStyle = '#444';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.quadraticCurveTo((x + nx) / 2, Math.min(y, ny) - 20, nx - r, ny);
+      ctx.stroke();
+    }
+  }
+}
+
+// Tournament bracket rendering
+function renderTournamentBracket(data) {
+  const el = document.getElementById('arenaMatches');
+  if (!el || !data || !data.rounds) { el = document.getElementById('arenaRanking'); if (!el || !data || !data.rounds) return; }
+
+  let html = '<h4 style=\"margin:12px 0 8px;color:var(--accent2);\">🏆 锦标赛淘汰赛</h4><div style=\"display:flex;gap:12px;overflow-x:auto;padding:8px 0;\">';
+  for (let ri = 0; ri < data.rounds.length; ri++) {
+    const round = data.rounds[ri];
+    const roundLabel = ri === data.rounds.length - 1 ? '冠军' :
+                       ri === data.rounds.length - 2 ? '决赛' :
+                       ri === data.rounds.length - 3 ? '半决赛' : '第'+(ri+1)+'轮';
+    html += '<div style="min-width:130px;flex:1;">' +
+      '<div style="color:var(--accent2);font-weight:700;margin-bottom:8px;text-align:center;">' + roundLabel + '</div>';
+    for (const name of round) {
+      const isChamp = ri === data.rounds.length - 1;
+      html += '<div style="background:var(--surface2);border-radius:6px;padding:6px 8px;margin:4px 0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
+        (isChamp ? 'border:2px solid var(--accent2);font-weight:700;' : 'border:1px solid var(--border);') +
+        'font-size: 1.12rem;" title=\"' + name + '\">' + name + '</div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // Match details — 独立构建，写入 arenaMatches
+  if (data.matches && data.matches.length > 0) {
+    let mHtml = '';
+    data.matches.forEach(m => {
+      mHtml += '<div style="padding:4px 0;border-top:1px solid var(--border);font-size: 1.08rem;">' +
+        m.a + ' <b>' + m.score_a + '</b> vs <b>' + m.score_b + '</b> ' + m.b +
+        ' → <span style="color:var(--accent2);">' + m.winner + '</span></div>';
+    });
+    const matchesEl = document.getElementById('arenaMatches');
+    if (matchesEl) matchesEl.innerHTML = mHtml;
+  }
+  el.innerHTML = html;
+  el.dataset.loaded = '1';
+
+  // Radar chart for strategies
+  drawArenaRadar(data);
+}
+
+function drawArenaRadar(data) {
+  const el = document.getElementById('arenaRadar');
+  if (!el || el.dataset.init) return;
+  el.dataset.init = '1';
+  const chart = echarts.init(el);
+  fetch('/data/strategy_stats.json?_=' + Date.now()).then(r => r.json()).then(stats => {
+    const names = Object.keys(stats);
+    const avgScores = names.map(n => stats[n].avg_score || 0);
+    const maxScore = Math.max(...avgScores, 15000);
+    chart.setOption({
+      title: { text: '策略能力雷达 (' + names.length + ' 策略)', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+      backgroundColor: '#1a1a2e',
+      tooltip: {},
+      legend: { type: 'scroll', data: names, bottom: 0, textStyle: { color: '#9999bb', fontSize: 9 } },
+      radar: {
+        center: ['50%', '50%'],
+        radius: '55%',
+        indicator: [
+          { name: '均分', max: maxScore },
+          { name: '胜率', max: 100 },
+          { name: '最大块', max: 8192 },
+          { name: '稳定性', max: 100 },
+          { name: '速度', max: 100 },
+        ],
+        axisName: { color: '#9999bb', fontSize: 10 }
+      },
+      series: [{
+        type: 'radar',
+        data: names.map(n => ({
+          name: n, value: [
+            stats[n].avg_score || 0,
+            (stats[n].win_rate || 0),
+            stats[n].max_tile_ever || stats[n].avg_max_tile || 0,
+            Math.min(100, (stats[n].win_rate || 0) * 0.8 + 20),
+            Math.min(100, (stats[n].elapsed_s || 5) < 5 ? 90 : 50),
+          ]
+        })),
+        areaStyle: { opacity: 0.15 },
+        lineStyle: { width: 1.5 },
+      }]
+    });
+  });
+}
+
+function drawWeightRadar(history) {
+  const el = document.getElementById('weightRadar');
+  if (!el) return;
+  delete el.dataset.init;
+  const chart = echarts.getInstanceByDom(el) || echarts.init(el);
+  const first = history[0].best_weights || {};
+  const last = history[history.length - 1].best_weights || {};
+  // Short readable labels
+  const labels = {
+    smoothness:'平滑度', monotonicity:'单调性', empty:'空格偏好', max_corner:'角落偏好',
+    merge_potential:'合并潜力', clustering:'聚集度', corner_preference:'角落选择',
+    snake_pattern:'蛇形模式', depth_weight:'深度偏好', risk_tolerance:'风险容忍'
+  };
+  const dims = Object.keys(first);
+  const allVals = dims.map(d => Math.max(Math.abs(first[d]||0), Math.abs(last[d]||0)));
+  const radarMax = Math.max(...allVals, 1.0) * 1.3;
+  chart.setOption({
+    title: { text: '基因权重进化 (Gen 0 vs Gen '+(history.length-1)+')', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+    backgroundColor: '#1a1a2e',
+    legend: { data: ['Gen 0', 'Gen '+(history.length-1)], top: 22, textStyle: { color: '#9999bb', fontSize: 9 } },
+    radar: {
+      center: ['50%', '56%'], radius: '55%',
+      indicator: dims.map(d => ({ name: labels[d]||d, max: radarMax })),
+      axisName: { color: '#9999bb', fontSize: 9 }
+    },
+    series: [
+      { name: 'Gen 0', type: 'radar', data: [{ value: dims.map(d=>first[d]||0), name:'Gen 0' }],
+        lineStyle: { color: '#ff6b6b', width: 1.5 }, itemStyle: { color: '#ff6b6b' } },
+      { name: 'Gen '+(history.length-1), type: 'radar', data: [{ value: dims.map(d=>last[d]||0), name:'Final' }],
+        lineStyle: { color: '#00cec9', width: 2 }, areaStyle: { color: 'rgba(0,206,201,0.1)' }, itemStyle: { color: '#00cec9' } },
+    ]
+  });
+}
+
+function drawDiversityChart(history) {
+  const el = document.getElementById('diversityChart');
+  if (!el || el.dataset.init) return;
+  el.dataset.init = '1';
+  const chart = echarts.init(el);
+  chart.setOption({
+    title: { text: '种群多样性趋势', left: 'center', top: 8, textStyle: { color: '#e0e0f0', fontSize: 12 } },
+    backgroundColor: '#1a1a2e',
+    grid: { top: 38, left: '3%', right: '4%', bottom: '12%', containLabel: true },
+    xAxis: { type: 'category', data: history.map(h => 'G' + h.gen), axisLabel: { color: '#9999bb' } },
+    yAxis: { type: 'value', name: '多样性', axisLabel: { color: '#9999bb' } },
+    series: [{
+      data: history.map(h => h.diversity), type: 'line', smooth: true,
+      lineStyle: { color: '#fdcb6e', width: 2 },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:'rgba(253,203,110,0.3)'},{offset:1,color:'rgba(253,203,110,0)'}]) }
+    }]
+  });
+}
+
+// Update loadArenaData to use tournament data
+const origLoadArenaData = loadArenaData;
+loadArenaData = async function() {
+  const el = document.getElementById('arenaRanking');
+  if (el && el.dataset.loaded) return;
+  // Show strategy ranking first
+  origLoadArenaData();
+  // Then also show tournament bracket below
+  try {
+    const resp = await fetch('/data/tournament.json?_=' + Date.now());
+    if (resp.ok) {
+      const data = await resp.json();
+      renderTournamentBracket(data);
+    }
+  } catch(e) {}
+};
+
+function renderGalleryCards(cards, grid) {
+  var html = '';
+  var mbtiColors = {'ISTJ':'#6c5ce7','ISTP':'#a29bfe','ESTP':'#00cec9','ESFJ':'#00b894',
+    'INTJ':'#fdcb6e','INFJ':'#e17055','INTP':'#74b9ff','ENTP':'#ff7675'};
+  cards.forEach(function(c, i) {
+    var accent = mbtiColors[c.mbti.split('-')[0]] || '#6c5ce7';
+    var avatarPath = '/data/images/avatars/' + c.name.toLowerCase() + '.png';
+    var traits = c.traits || {};
+    // Compact back-side: 8-dimension bars
+    var barsHtml = '';
+    ['E','I','S','N','T','F','J','P'].forEach(function(t) {
+      var v = traits[t] || 50;
+      barsHtml += '<div style=\"margin:2px 0;display:flex;align-items:center;gap:4px;\">' +
+        '<span style=\"width:14px;font-size:0.75rem;font-weight:700;\">'+t+'</span>' +
+        '<span style=\"flex:1;height:6px;background:var(--surface2);border-radius:3px;\">' +
+        '<span style=\"display:block;height:100%;width:'+v+'%;background:'+accent+';border-radius:3px;\"></span></span>' +
+        '<span style=\"font-size:0.7rem;width:28px;\">'+v+'</span></div>';
+    });
+    var radarLabelsShort = {Smoothness:'平滑',Monotonicity:'单调',Aggression:'攻击',Defense:'防守',Adaptability:'适应',Consistency:'稳定'};
+    var radarItems = c.radar || {};
+    var radarKeys = Object.keys(radarItems).slice(0, 4);
+    var radarHtml = '';
+    radarKeys.forEach(function(rk) {
+      var rl = radarLabelsShort[rk] || rk;
+      radarHtml += '<span style=\"font-size:0.8rem;\">'+rl+':'+(radarItems[rk]*100).toFixed(0)+'% </span>';
+    });
+    html += '<div class=\"flip-card\" style=\"height:380px;\">' +
+      '<div class=\"flip-inner\">' +
+      // ── FRONT: image-hero card (consistent with modal layout) ──
+      '<div class=\"flip-front\" style=\"background:linear-gradient(180deg,'+accent+'22 0%,var(--surface2) 100%);border:2px solid '+accent+';border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 14px;text-align:center;position:relative;\">' +
+        // MBTI badge (top-right)
+        '<div style=\"position:absolute;top:10px;right:10px;background:'+accent+';color:#fff;padding:3px 10px;border-radius:10px;font-size:0.85rem;font-weight:800;letter-spacing:0.5px;\">'+c.mbti+'</div>' +
+        // Avatar image: large, sharp, centered
+        '<div style=\"flex:1;display:flex;align-items:center;justify-content:center;min-height:0;height:200px;\">' +
+          '<img src=\"'+avatarPath+'\" onerror=\"this.style.display=\'none\'\" style=\"max-width:90%;max-height:180px;object-fit:contain;border-radius:8px;\" alt=\"'+c.name+'\">' +
+        '</div>' +
+        // Bottom text area
+        '<div style=\"width:100%;\">' +
+          '<div style=\"font-size:1.3rem;font-weight:900;color:var(--text);line-height:1.2;\">'+c.name+'</div>' +
+          '<div style=\"font-size:0.85rem;color:var(--text2);margin:2px 0 4px;\">'+c.title+'</div>' +
+          '<div style=\"display:flex;justify-content:space-between;align-items:center;\">' +
+            '<span style=\"font-size:0.9rem;color:'+accent+';font-weight:800;\">'+(c.win_rate||0).toFixed(0)+'%</span>' +
+            '<span style=\"font-size:0.8rem;color:var(--text2);\">最佳 '+(c.best_record||0)+'</span>' +
+            '<span style=\"font-size:0.7rem;color:var(--text2);\">点击翻转</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      // ── BACK (flex centering to match front position) ──
+      '<div class=\"flip-back\" style=\"background:var(--surface);border:2px solid '+accent+';padding:14px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;text-align:center;\">' +
+        '<div style=\"font-size:1.1rem;font-weight:900;color:'+accent+';margin-bottom:4px;\">'+c.name+' · '+c.mbti+'</div>' +
+        '<div style=\"margin-bottom:6px;\">'+barsHtml+'</div>' +
+        '<div style=\"font-size:0.8rem;color:var(--text2);margin-bottom:4px;\">'+radarHtml+'</div>' +
+        '<div style=\"font-size:0.85rem;color:var(--warn);margin:4px 0;\">评分 '+(c.win_rate||0).toFixed(0)+'% · 最高 '+(c.best_record||0)+'</div>' +
+        '<div style=\"font-size:0.7rem;color:var(--text2);\">' + (c.style_description||'').substring(0,60) + '</div>' +
+        '<div style=\"text-align:center;margin-top:8px;\">' +
+          '<button onclick=\"event.stopPropagation();showCardModal(_galleryCardsData['+i+'])\" style=\"background:'+accent+';color:#fff;border:none;padding:6px 20px;border-radius:20px;cursor:pointer;font-size:0.85rem;font-weight:700;\">查看大图</button>' +
+        '</div>' +
+      '</div></div></div>';
+  });
+  grid.innerHTML = html;
+  // Attach flip to card container (not inner button)
+  grid.querySelectorAll('.flip-card').forEach(function(card) {
+    card.addEventListener('click', function() { card.classList.toggle('flipped'); });
+  });
+}
+
+// ═══════════════════════════════════════
+// Startup
+// ═══════════════════════════════════════
+// Gallery card modal popup
+var _galleryCardsData = null;
+
+function showCardModal(c) {
+  var mbtiColors = {'ISTJ':'#6c5ce7','ISTP':'#a29bfe','ESTP':'#00cec9','ESFJ':'#00b894',
+    'INTJ':'#fdcb6e','INFJ':'#e17055','INTP':'#74b9ff','ENTP':'#ff7675'};
+  var accent = mbtiColors[c.mbti.split('-')[0]] || '#6c5ce7';
+  var mbtiLabels = {E:'外向',I:'内向',S:'实感',N:'直觉',T:'思考',F:'情感',J:'判断',P:'感知'};
+  var traits = c.traits || {};
+  var traitHtml = '';
+  ['E','I','S','N','T','F','J','P'].forEach(function(t){
+    if (traits[t] !== undefined) {
+      traitHtml += '<span style=\"display:inline-block;width:45%;margin:3px 0;font-size:0.95rem;\">' +
+        '<b>' + t + '</b>(' + (mbtiLabels[t]||'') + '): <b style=\"color:'+accent+';\">' + traits[t] + '</b></span>';
+    }
+  });
+  var radarLabels = {Smoothness:'平滑度',Monotonicity:'单调性',Aggression:'攻击性',Defense:'防守力',Adaptability:'适应性',Consistency:'稳定性'};
+  var radarItems = c.radar || {};
+  var radarHtml = '';
+  var radarMax = 0;
+  for (var rk in radarItems) { radarMax = Math.max(radarMax, radarItems[rk]); }
+  for (var rk in radarItems) {
+    var label = radarLabels[rk] || rk;
+    var pct = (radarItems[rk]/(radarMax||1)*100);
+    radarHtml += '<div style=\"margin:4px 0;font-size:0.9rem;\"><span style=\"display:inline-block;width:100px;\">' + label + '</span>' +
+      '<span style=\"display:inline-block;width:120px;height:8px;background:var(--surface2);border-radius:4px;vertical-align:middle;\">' +
+      '<span style=\"display:block;height:100%;width:'+pct+'%;background:'+accent+';border-radius:4px;\"></span></span>' +
+      ' <b>' + (radarItems[rk]*100).toFixed(0) + '%</b></div>';
+  }
+  var avatarPath = '/data/images/avatars/' + c.name.toLowerCase() + '.png';
+  var strengthsStr = (c.strengths||[]).join(' · ');
+  var weaknessesStr = (c.weaknesses||[]).join(' · ');
+  var content = document.getElementById('cardModalContent');
+  content.style.border = '3px solid ' + accent;
+  content.innerHTML =
+    '<button class=\"card-modal-close\" onclick=\"closeCardModal()\">X</button>' +
+    (c.name === 'Bitboard' ? '<div style=\"text-align:center;margin-bottom:8px;\"><img src=\"/data/images/champion_trophy.png\" onerror=\"this.remove()\" style=\"width:60px;height:60px;object-fit:contain;\" alt=\"champion\"></div>' : '') +
+    '<div style=\"text-align:center;margin-bottom:8px;\">' +
+      '<img src=\"' + avatarPath + '\" onerror=\"this.remove()\" style=\"max-width:160px;max-height:160px;object-fit:contain;border-radius:10px;border:3px solid ' + accent + ';\">' +
+    '</div>' +
+    '<div style=\"font-size:2.5rem;font-weight:900;color:' + accent + ';\">' + c.mbti + '</div>' +
+    '<div style=\"font-size:1.4rem;color:var(--accent2);margin:4px 0;\">' + c.name + '</div>' +
+    '<div style=\"font-size:1.1rem;color:var(--text2);margin-bottom:12px;\">' + c.title + '</div>' +
+    '<p style=\"font-size:1.05rem;color:var(--text2);line-height:1.6;margin:12px 0;\">' + (c.style_description||'') + '</p>' +
+    '<div style=\"background:var(--surface2);border-radius:10px;padding:14px;margin:12px 0;text-align:left;\">' +
+      '<div style=\"font-weight:700;color:var(--accent2);margin-bottom:8px;\">MBTI 维度分析</div>' + traitHtml +
+    '</div>' +
+    '<div style=\"background:var(--surface2);border-radius:10px;padding:14px;margin:12px 0;text-align:left;\">' +
+      '<div style=\"font-weight:700;color:var(--accent2);margin-bottom:8px;\">六维能力雷达</div>' + radarHtml +
+    '</div>' +
+    '<div style=\"background:var(--surface2);border-radius:10px;padding:14px;margin:12px 0;\">' +
+      '<div style=\"font-weight:700;color:var(--accent2);margin-bottom:6px;\">战绩</div>' +
+      '<div>表现评分: <b style=\"color:var(--warn);font-size:1.2rem;\">' + (c.win_rate||0).toFixed(0) + '%</b> (评级: ' + (c.rating||'?') + ')</div>' +
+      (c.score_reason ? '<div style=\"background:var(--surface2);border-radius:8px;padding:10px;margin-top:10px;font-size:0.9rem;color:var(--text2);line-height:1.5;\"><b style=\"color:var(--accent2);\">评分依据：</b>' + c.score_reason + '</div>' : '') +
+      '<div>最高: <b style=\"color:var(--accent2);font-size:1.2rem;\">' + (c.best_record||0) + '</b></div>' +
+    '</div>' +
+    '<div style=\"margin-top:8px;\"><span style=\"color:#00b894;\">+ ' + strengthsStr + '</span></div>' +
+    '<div style=\"margin-top:2px;\"><span style=\"color:#ff6b6b;\">- ' + weaknessesStr + '</span></div>';
+  document.getElementById('cardModal').classList.add('active');
+}
+
+function closeCardModal(e) {
+  if (e && e.target !== document.getElementById('cardModal')) return;
+  document.getElementById('cardModal').classList.remove('active');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Draw empty board
+  drawBoard({
+    grid: [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+    score: 0, max_tile: 0, moves: 0, status: 'playing',
+    bomb_positions: [], zombie_timers: {}, obstacle_grid: []
+  });
+  connectWS();
+  loadStrategySelector();
+});
+
+// Handle window resize for charts
+window.addEventListener('resize', () => {
+  ['arenaChart', 'evoChart', 'reportChart'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.dataset.init) {
+      const chart = echarts.getInstanceByDom(el);
+      if (chart) chart.resize();
+    }
+  });
+});
+</script>
+</body>
+</html>

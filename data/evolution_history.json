@@ -1,0 +1,230 @@
+[
+  {
+    "gen": 0,
+    "best": 19086.7,
+    "avg": 15422.8,
+    "worst": 10211.0,
+    "diversity": 1.762,
+    "best_weights": {
+      "smoothness": -0.27414123973113974,
+      "monotonicity": 0.449570009546701,
+      "empty": 0.34709301079023347,
+      "max_corner": 0.14804261948772088,
+      "merge_potential": 0.16596872198997725,
+      "clustering": 0.013604126820597862,
+      "corner_preference": 1.020726346859607,
+      "snake_pattern": 1.8908193117650929,
+      "depth_weight": -0.9948694519258592,
+      "risk_tolerance": -0.28621690627431706
+    }
+  },
+  {
+    "gen": 1,
+    "best": 19803.2,
+    "avg": 17724.2,
+    "worst": 12279.6,
+    "diversity": 1.7859,
+    "best_weights": {
+      "smoothness": -0.02942415572639595,
+      "monotonicity": 0.4331193260898465,
+      "empty": 0.4048260826411104,
+      "max_corner": 0.15371876750627356,
+      "merge_potential": 0.0,
+      "clustering": 0.13958681840775164,
+      "corner_preference": 0.9002810390793144,
+      "snake_pattern": 2.762278282294512,
+      "depth_weight": 0.5487290345351814,
+      "risk_tolerance": 0.2944552762176268
+    }
+  },
+  {
+    "gen": 2,
+    "best": 21195.5,
+    "avg": 18393.4,
+    "worst": 12450.6,
+    "diversity": 1.777,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.39430778785816045,
+      "max_corner": 0.21941210979149597,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 3,
+    "best": 22291.6,
+    "avg": 19027.3,
+    "worst": 15567.0,
+    "diversity": 1.8045,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.39430778785816045,
+      "max_corner": 0.21941210979149597,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 4,
+    "best": 23819.6,
+    "avg": 20276.1,
+    "worst": 17652.1,
+    "diversity": 1.8265,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.39430778785816045,
+      "max_corner": 0.21941210979149597,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 5,
+    "best": 22655.8,
+    "avg": 20133.8,
+    "worst": 11264.6,
+    "diversity": 1.45,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.39430778785816045,
+      "max_corner": 0.21941210979149597,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 6,
+    "best": 23463.3,
+    "avg": 20831.7,
+    "worst": 18444.1,
+    "diversity": 0.579,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.40596206658176337,
+      "max_corner": 0.0987351760720177,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.48012557015642326,
+      "risk_tolerance": -0.05745254595008584
+    }
+  },
+  {
+    "gen": 7,
+    "best": 24524.1,
+    "avg": 21223.1,
+    "worst": 17201.5,
+    "diversity": 0.3755,
+    "best_weights": {
+      "smoothness": -0.04785899960291806,
+      "monotonicity": 0.0,
+      "empty": 0.39430778785816045,
+      "max_corner": 0.21941210979149597,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8296995389408757,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 8,
+    "best": 24285.7,
+    "avg": 21380.7,
+    "worst": 19510.4,
+    "diversity": 0.0848,
+    "best_weights": {
+      "smoothness": -0.019926060976594672,
+      "monotonicity": 0.0,
+      "empty": 0.3815214805931486,
+      "max_corner": 0.2410944752243444,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8055881887100353,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 9,
+    "best": 24489.6,
+    "avg": 21045.3,
+    "worst": 18704.1,
+    "diversity": 0.0944,
+    "best_weights": {
+      "smoothness": -0.019926060976594672,
+      "monotonicity": 0.0,
+      "empty": 0.3815214805931486,
+      "max_corner": 0.2410944752243444,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.1596322226535568,
+      "corner_preference": 2.8055881887100353,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 10,
+    "best": 26506.8,
+    "avg": 22104.6,
+    "worst": 19107.5,
+    "diversity": 0.0858,
+    "best_weights": {
+      "smoothness": 0.0,
+      "monotonicity": 0.0,
+      "empty": 0.3815214805931486,
+      "max_corner": 0.2410944752243444,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.16344201366624686,
+      "corner_preference": 2.8055881887100353,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  },
+  {
+    "gen": 11,
+    "best": 25618.9,
+    "avg": 21985.0,
+    "worst": 18931.0,
+    "diversity": 0.1009,
+    "best_weights": {
+      "smoothness": 0.0,
+      "monotonicity": 0.0,
+      "empty": 0.3815214805931486,
+      "max_corner": 0.2410944752243444,
+      "merge_potential": 0.1975422259481392,
+      "clustering": 0.16344201366624686,
+      "corner_preference": 2.8055881887100353,
+      "snake_pattern": 0.3987966527327357,
+      "depth_weight": 0.4477204515756079,
+      "risk_tolerance": -0.059498556110536005
+    }
+  }
+]

@@ -1,0 +1,86 @@
+{
+  "champion": "Bitboard",
+  "rounds": [
+    [
+      "Bitboard",
+      "BitboardFast",
+      "MCTS",
+      "GeneticExpectimax",
+      "Genetic",
+      "Adaptive",
+      "MaxEmpty",
+      "Greedy"
+    ],
+    [
+      "Bitboard",
+      "BitboardFast",
+      "MCTS",
+      "GeneticExpectimax"
+    ],
+    [
+      "Bitboard",
+      "MCTS"
+    ],
+    [
+      "Bitboard"
+    ]
+  ],
+  "matches": [
+    {
+      "a": "Bitboard",
+      "b": "Greedy",
+      "score_a": 119404,
+      "score_b": 9585,
+      "winner": "Bitboard",
+      "games": 3
+    },
+    {
+      "a": "BitboardFast",
+      "b": "MaxEmpty",
+      "score_a": 46365,
+      "score_b": 9723,
+      "winner": "BitboardFast",
+      "games": 3
+    },
+    {
+      "a": "MCTS",
+      "b": "Adaptive",
+      "score_a": 55203,
+      "score_b": 24828,
+      "winner": "MCTS",
+      "games": 3
+    },
+    {
+      "a": "GeneticExpectimax",
+      "b": "Genetic",
+      "score_a": 26643,
+      "score_b": 13944,
+      "winner": "GeneticExpectimax",
+      "games": 3
+    },
+    {
+      "a": "Bitboard",
+      "b": "GeneticExpectimax",
+      "score_a": 119404,
+      "score_b": 26643,
+      "winner": "Bitboard",
+      "games": 3
+    },
+    {
+      "a": "BitboardFast",
+      "b": "MCTS",
+      "score_a": 46365,
+      "score_b": 55203,
+      "winner": "MCTS",
+      "games": 3
+    },
+    {
+      "a": "Bitboard",
+      "b": "MCTS",
+      "score_a": 119404,
+      "score_b": 55203,
+      "winner": "Bitboard",
+      "games": 3
+    }
+  ]
+}

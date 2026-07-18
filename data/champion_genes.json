@@ -1,0 +1,16 @@
+{
+  "weights": {
+    "smoothness": 0.0,
+    "monotonicity": 0.0,
+    "empty": 0.3815214805931486,
+    "max_corner": 0.2410944752243444,
+    "merge_potential": 0.1975422259481392,
+    "clustering": 0.16344201366624686,
+    "corner_preference": 2.8055881887100353,
+    "snake_pattern": 0.3987966527327357,
+    "depth_weight": 0.4477204515756079,
+    "risk_tolerance": -0.059498556110536005
+  },
+  "fitness": 26506.8,
+  "generation": 10
+}

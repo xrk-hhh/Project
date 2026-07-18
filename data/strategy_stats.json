@@ -1,0 +1,131 @@
+{
+  "Corner": {
+    "level": 1,
+    "avg_score": 2623.4,
+    "best_score": 5188,
+    "avg_max_tile": 512,
+    "max_tile_ever": 512,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "Snake": {
+    "level": 1,
+    "avg_score": 2277.8,
+    "best_score": 5368,
+    "avg_max_tile": 512,
+    "max_tile_ever": 512,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "Greedy": {
+    "level": 1,
+    "avg_score": 3194.6,
+    "best_score": 7608,
+    "avg_max_tile": 512,
+    "max_tile_ever": 512,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "MaxEmpty": {
+    "level": 1,
+    "avg_score": 3240.6,
+    "best_score": 7932,
+    "avg_max_tile": 1024,
+    "max_tile_ever": 512,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "EvalFunction": {
+    "level": 2,
+    "avg_score": 527.4,
+    "best_score": 944,
+    "avg_max_tile": 64,
+    "max_tile_ever": 64,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "Expectimax": {
+    "level": 3,
+    "avg_score": 832.6,
+    "best_score": 2004,
+    "avg_max_tile": 256,
+    "max_tile_ever": 128,
+    "win_rate": 0.0,
+    "elapsed_s": 400,
+    "2048_rate": 0
+  },
+  "MCTS": {
+    "level": 3,
+    "avg_score": 16247.6,
+    "best_score": 21356,
+    "avg_max_tile": 256,
+    "max_tile_ever": 2048,
+    "win_rate": 35.0,
+    "elapsed_s": 600,
+    "2048_rate": 0
+  },
+  "Adaptive": {
+    "level": 4,
+    "avg_score": 8276.4,
+    "best_score": 16356,
+    "avg_max_tile": 256,
+    "max_tile_ever": 1024,
+    "win_rate": 0.0,
+    "elapsed_s": 832.1,
+    "2048_rate": 0
+  },
+  "NTuple2048": {
+    "level": 4,
+    "avg_score": 533.8,
+    "best_score": 1156,
+    "avg_max_tile": 256,
+    "max_tile_ever": 128,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "GeneticExpectimax": {
+    "level": 5,
+    "avg_score": 8881.0,
+    "best_score": 20608,
+    "avg_max_tile": 2048,
+    "max_tile_ever": 2048,
+    "win_rate": 10.0,
+    "elapsed_s": 1
+  },
+  "NTupleExpectimax": {
+    "level": 5,
+    "avg_score": 395.0,
+    "best_score": 844,
+    "avg_max_tile": 1024,
+    "max_tile_ever": 64,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  },
+  "Bitboard": {
+    "level": 5,
+    "avg_score": 39801.5,
+    "best_score": 123244,
+    "avg_max_tile": 2597.1,
+    "max_tile_ever": 8192,
+    "win_rate": 74.0,
+    "elapsed_s": 0.0
+  },
+  "BitboardFast": {
+    "level": 5,
+    "avg_score": 15454.8,
+    "best_score": 21032,
+    "avg_max_tile": 1024,
+    "max_tile_ever": 2048,
+    "win_rate": 35.0,
+    "elapsed_s": 1
+  },
+  "Genetic": {
+    "level": 5,
+    "avg_score": 4648.0,
+    "best_score": 11056,
+    "avg_max_tile": 1024,
+    "max_tile_ever": 1024,
+    "win_rate": 0.0,
+    "elapsed_s": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "Manual": {
+    "avg_score": 475,
+    "avg_max": 42,
+    "win_rate": 0,
+    "best": 720
+  },
+  "Genetic": {
+    "avg_score": 4648.0,
+    "avg_max": 1024,
+    "win_rate": 0.0,
+    "best": 11056
+  },
+  "Bitboard": {
+    "avg_score": 39801.5,
+    "avg_max": 8192,
+    "win_rate": 74.0,
+    "best": 123244
+  }
+}

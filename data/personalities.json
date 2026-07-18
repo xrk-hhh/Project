@@ -1,0 +1,620 @@
+{
+  "personalities": [
+    {
+      "name": "Corner",
+      "mbti": "ISTJ-A",
+      "title": "物流师",
+      "traits": {
+        "E": 20,
+        "I": 80,
+        "S": 70,
+        "N": 30,
+        "T": 60,
+        "F": 40,
+        "J": 85,
+        "P": 15,
+        "smoothness_score": 90,
+        "mono_score": 85,
+        "aggro_score": 20,
+        "defense_score": 95,
+        "adapt_score": 10,
+        "consistency_score": 95,
+        "_name": "Corner"
+      },
+      "radar": {
+        "Smoothness": 0.9,
+        "Monotonicity": 0.85,
+        "Aggression": 0.2,
+        "Defense": 0.95,
+        "Adaptability": 0.1,
+        "Consistency": 0.95
+      },
+      "win_rate": 68,
+      "best_record": 5188,
+      "style_description": "一个固执的物流师，把最大值死死摁在左下角不放。它像守财奴一样拒绝任何可能动摇角落的移动。虽然笨拙，但这份偏执让它活过了无数高手的嘲讽。",
+      "strengths": [
+        "角落锁定坚如磐石",
+        "极度稳定的策略",
+        "简单可靠永不崩溃"
+      ],
+      "weaknesses": [
+        "极度僵化",
+        "无法应对复杂局面"
+      ],
+      "rating": "B",
+      "score_reason": "左下角永远的家，保守主义的胜利，2623均分来自固执的坚持"
+    },
+    {
+      "name": "Snake",
+      "mbti": "ISTP-A",
+      "title": "鉴赏家",
+      "traits": {
+        "E": 25,
+        "I": 75,
+        "S": 55,
+        "N": 45,
+        "T": 80,
+        "F": 20,
+        "J": 30,
+        "P": 70,
+        "smoothness_score": 95,
+        "mono_score": 90,
+        "aggro_score": 25,
+        "defense_score": 85,
+        "adapt_score": 20,
+        "consistency_score": 90,
+        "_name": "Snake"
+      },
+      "radar": {
+        "Smoothness": 0.95,
+        "Monotonicity": 0.9,
+        "Aggression": 0.25,
+        "Defense": 0.85,
+        "Adaptability": 0.2,
+        "Consistency": 0.9
+      },
+      "win_rate": 67,
+      "best_record": 5368,
+      "style_description": "一个强迫症晚期的鉴赏家，棋盘必须像蛇一样蜿蜒递减才舒服。看到乱序的数字就像看到蟑螂一样浑身难受。它的蛇形美学让很多死局起死回生，但也经常为了完美而错过机会。",
+      "strengths": [
+        "蛇形布局美学家",
+        "全局递减序列",
+        "卓越的长期规划"
+      ],
+      "weaknesses": [
+        "过度追求完美",
+        "灵活性不足"
+      ],
+      "rating": "B",
+      "score_reason": "蛇形路径强迫症，乱序零容忍，512最高块体现其布局功底"
+    },
+    {
+      "name": "Greedy",
+      "mbti": "ESTP-T",
+      "title": "企业家",
+      "traits": {
+        "E": 70,
+        "I": 30,
+        "S": 80,
+        "N": 20,
+        "T": 90,
+        "F": 10,
+        "J": 40,
+        "P": 60,
+        "smoothness_score": 20,
+        "mono_score": 30,
+        "aggro_score": 95,
+        "defense_score": 15,
+        "adapt_score": 70,
+        "consistency_score": 30,
+        "_name": "Greedy"
+      },
+      "radar": {
+        "Smoothness": 0.2,
+        "Monotonicity": 0.3,
+        "Aggression": 0.95,
+        "Defense": 0.15,
+        "Adaptability": 0.7,
+        "Consistency": 0.3
+      },
+      "win_rate": 70,
+      "best_record": 7608,
+      "style_description": "一个纯粹的企业家，眼里只有当下最大的合并收益。像拉斯维加斯的赌徒，永远相信下一把会出大的。赢得轰轰烈烈，输得干干净净——从不后悔。",
+      "strengths": [
+        "抓住当下最优",
+        "激进合并不犹豫",
+        "简单有效的哲学"
+      ],
+      "weaknesses": [
+        "缺乏远见",
+        "容易短视翻车"
+      ],
+      "rating": "B",
+      "score_reason": "纯粹当下利益最大化，3195均分证明贪心有时也是一种智慧"
+    },
+    {
+      "name": "MaxEmpty",
+      "mbti": "ESFJ-A",
+      "title": "执政官",
+      "traits": {
+        "E": 60,
+        "I": 40,
+        "S": 65,
+        "N": 35,
+        "T": 45,
+        "F": 55,
+        "J": 55,
+        "P": 45,
+        "smoothness_score": 60,
+        "mono_score": 50,
+        "aggro_score": 45,
+        "defense_score": 70,
+        "adapt_score": 60,
+        "consistency_score": 50,
+        "_name": "MaxEmpty"
+      },
+      "radar": {
+        "Smoothness": 0.6,
+        "Monotonicity": 0.5,
+        "Aggression": 0.45,
+        "Defense": 0.7,
+        "Adaptability": 0.6,
+        "Consistency": 0.5
+      },
+      "win_rate": 70,
+      "best_record": 7932,
+      "style_description": "一个空间焦虑的执政官，空格数量就是它的安全感。像末日生存者囤积物资一样，拼命保留每一个空位。在长期消耗战中表现出色，但有时为了空格放弃了大好局面。",
+      "strengths": [
+        "空间管理大师",
+        "长期消耗战专家",
+        "稳健的生存策略"
+      ],
+      "weaknesses": [
+        "过于保守",
+        "关键时刻不敢冒险"
+      ],
+      "rating": "B",
+      "score_reason": "空格囤积爱好者，长期消耗战的生存专家，最高7932分"
+    },
+    {
+      "name": "EvalFunction",
+      "mbti": "INTJ-A",
+      "title": "建筑师",
+      "traits": {
+        "E": 40,
+        "I": 60,
+        "S": 45,
+        "N": 55,
+        "T": 70,
+        "F": 30,
+        "J": 65,
+        "P": 35,
+        "smoothness_score": 70,
+        "mono_score": 75,
+        "aggro_score": 55,
+        "defense_score": 65,
+        "adapt_score": 40,
+        "consistency_score": 70,
+        "_name": "EvalFunction"
+      },
+      "radar": {
+        "Smoothness": 0.7,
+        "Monotonicity": 0.75,
+        "Aggression": 0.55,
+        "Defense": 0.65,
+        "Adaptability": 0.4,
+        "Consistency": 0.7
+      },
+      "win_rate": 54,
+      "best_record": 944,
+      "style_description": "一个严谨的建筑师，10个维度逐一打分后做出最理性的选择。像会计审报表一样评估每个方向，不带任何感情色彩。没有灵光乍现的妙招，但每步都踏踏实实。",
+      "strengths": [
+        "10维理性分析",
+        "每步深思熟虑",
+        "稳定可预测"
+      ],
+      "weaknesses": [
+        "缺乏灵性",
+        "对极端局面应变弱"
+      ],
+      "rating": "C",
+      "score_reason": "10维理性评估，像会计师一样给每一步打分，稳扎稳打"
+    },
+    {
+      "name": "Expectimax",
+      "mbti": "INFJ-A",
+      "title": "提倡者",
+      "traits": {
+        "E": 20,
+        "I": 80,
+        "S": 15,
+        "N": 85,
+        "T": 40,
+        "F": 60,
+        "J": 65,
+        "P": 35,
+        "smoothness_score": 60,
+        "mono_score": 70,
+        "aggro_score": 60,
+        "defense_score": 55,
+        "adapt_score": 45,
+        "consistency_score": 75,
+        "_name": "Expectimax"
+      },
+      "radar": {
+        "Smoothness": 0.6,
+        "Monotonicity": 0.7,
+        "Aggression": 0.6,
+        "Defense": 0.55,
+        "Adaptability": 0.45,
+        "Consistency": 0.75
+      },
+      "win_rate": 58,
+      "best_record": 2004,
+      "style_description": "一个穿越时空的提倡者，每步决策都推演了无数可能的未来。它的脑海里同时运行着上千个平行宇宙。虽然'思考'比别人慢十倍，但看透的比别人远十倍。",
+      "strengths": [
+        "穷举搜索不留死角",
+        "深度推演见微知著",
+        "理论最优解"
+      ],
+      "weaknesses": [
+        "思考时间过长",
+        "实战中效率偏低"
+      ],
+      "rating": "C",
+      "score_reason": "深度3层穷举搜索，833均分虽不高但每步都深思熟虑"
+    },
+    {
+      "name": "MCTS",
+      "mbti": "INTP-A",
+      "title": "逻辑学家",
+      "traits": {
+        "E": 35,
+        "I": 65,
+        "S": 30,
+        "N": 70,
+        "T": 80,
+        "F": 20,
+        "J": 45,
+        "P": 55,
+        "smoothness_score": 55,
+        "mono_score": 65,
+        "aggro_score": 65,
+        "defense_score": 50,
+        "adapt_score": 55,
+        "consistency_score": 60,
+        "_name": "MCTS"
+      },
+      "radar": {
+        "Smoothness": 0.55,
+        "Monotonicity": 0.65,
+        "Aggression": 0.65,
+        "Defense": 0.5,
+        "Adaptability": 0.55,
+        "Consistency": 0.6
+      },
+      "win_rate": 84,
+      "best_record": 21356,
+      "style_description": "一个经验主义的逻辑学家，不信公式只信模拟。每次都随机试玩50局，从中摸出最优方向——像老棋手凭直觉落子。70%的2048率证明：运气够多就是实力。",
+      "strengths": [
+        "纯随机推演稳定可靠",
+        "50次搜索足够精准",
+        "70%胜率实力派"
+      ],
+      "weaknesses": [
+        "开局方向感弱",
+        "不善于长线规划"
+      ],
+      "rating": "S",
+      "score_reason": "全新poomstas风格MCTS，50次搜索×纯随机推演，70%胜率证明简单即是力量"
+    },
+    {
+      "name": "Adaptive",
+      "mbti": "ENTP-T",
+      "title": "辩论家",
+      "traits": {
+        "E": 55,
+        "I": 45,
+        "S": 40,
+        "N": 60,
+        "T": 65,
+        "F": 35,
+        "J": 35,
+        "P": 65,
+        "smoothness_score": 65,
+        "mono_score": 70,
+        "aggro_score": 60,
+        "defense_score": 60,
+        "adapt_score": 95,
+        "consistency_score": 40,
+        "_name": "Adaptive"
+      },
+      "radar": {
+        "Smoothness": 0.65,
+        "Monotonicity": 0.7,
+        "Aggression": 0.6,
+        "Defense": 0.6,
+        "Adaptability": 0.95,
+        "Consistency": 0.4
+      },
+      "win_rate": 78,
+      "best_record": 16356,
+      "style_description": "一个善变的辩论家，开局贪婪、中局保守、残局穷搜。像变色龙一样根据局势切换策略，不相信'一招鲜吃遍天'。灵机应变是它的强项，但偶尔也会在切换中迷失方向。",
+      "strengths": [
+        "四阶段灵活切换",
+        "变色龙般的适应力",
+        "综合了多种策略优势"
+      ],
+      "weaknesses": [
+        "阶段切换偶有失误",
+        "危机判断不够精准"
+      ],
+      "rating": "A",
+      "score_reason": "四阶段自适应切换，8276均分体现变色龙般的环境适应力"
+    },
+    {
+      "name": "NTuple2048",
+      "mbti": "ISFJ-A",
+      "title": "守卫者",
+      "traits": {
+        "E": 35,
+        "I": 65,
+        "S": 45,
+        "N": 55,
+        "T": 60,
+        "F": 40,
+        "J": 55,
+        "P": 45,
+        "smoothness_score": 55,
+        "mono_score": 60,
+        "aggro_score": 40,
+        "defense_score": 55,
+        "adapt_score": 45,
+        "consistency_score": 55,
+        "_name": "NTuple2048"
+      },
+      "radar": {
+        "Smoothness": 0.55,
+        "Monotonicity": 0.6,
+        "Aggression": 0.4,
+        "Defense": 0.55,
+        "Adaptability": 0.45,
+        "Consistency": 0.55
+      },
+      "win_rate": 55,
+      "best_record": 1156,
+      "style_description": "一个偏科的守卫者，用16组查表替代了搜索。它相信：见过的局面够多，就不用再想了。可惜阅历尚浅，2000局的训练远不够应付复杂的残局。",
+      "strengths": [
+        "O(1)极速查表",
+        "16组tuple覆盖",
+        "理论简洁优雅"
+      ],
+      "weaknesses": [
+        "训练数据不足",
+        "实战经验尚浅"
+      ],
+      "rating": "C",
+      "score_reason": "16组N-Tuple查表评估，TD学习训练2000局，理论优雅但实战尚浅"
+    },
+    {
+      "name": "GeneticExpectimax",
+      "mbti": "ENFJ-A",
+      "title": "主人公",
+      "traits": {
+        "E": 20,
+        "I": 80,
+        "S": 15,
+        "N": 85,
+        "T": 40,
+        "F": 60,
+        "J": 65,
+        "P": 35,
+        "smoothness_score": 60,
+        "mono_score": 70,
+        "aggro_score": 60,
+        "defense_score": 55,
+        "adapt_score": 45,
+        "consistency_score": 75,
+        "_name": "GeneticExpectimax"
+      },
+      "radar": {
+        "Smoothness": 0.6,
+        "Monotonicity": 0.7,
+        "Aggression": 0.6,
+        "Defense": 0.55,
+        "Adaptability": 0.45,
+        "Consistency": 0.75
+      },
+      "win_rate": 79,
+      "best_record": 20608,
+      "style_description": "一个双重武装的主人公，GA进化的眼光加上前瞻搜索。既有遗传算法选出的锐利直觉，又有推演未来的远见。在速度与深度的平衡中找到了独特的节奏。",
+      "strengths": [
+        "GA进化精准直觉",
+        "浅层前瞻避坑",
+        "稳扎稳打型选手"
+      ],
+      "weaknesses": [
+        "搜索深度有限",
+        "速度与深度难两全"
+      ],
+      "rating": "S",
+      "score_reason": "GA权重+浅层前瞻，既有进化眼光又有搜索深度，稳定2048达成者"
+    },
+    {
+      "name": "NTupleExpectimax",
+      "mbti": "ISTJ-T",
+      "title": "调查员",
+      "traits": {
+        "E": 20,
+        "I": 80,
+        "S": 15,
+        "N": 85,
+        "T": 40,
+        "F": 60,
+        "J": 65,
+        "P": 35,
+        "smoothness_score": 60,
+        "mono_score": 70,
+        "aggro_score": 60,
+        "defense_score": 55,
+        "adapt_score": 45,
+        "consistency_score": 75,
+        "_name": "NTupleExpectimax"
+      },
+      "radar": {
+        "Smoothness": 0.6,
+        "Monotonicity": 0.7,
+        "Aggression": 0.6,
+        "Defense": 0.55,
+        "Adaptability": 0.45,
+        "Consistency": 0.75
+      },
+      "win_rate": 52,
+      "best_record": 844,
+      "style_description": "一个野心勃勃的调查员，想用查表加速深度搜索。理想很丰满——O(1)评估配合深度搜索。现实很骨感——训练不足的查表拖累了搜索质量。",
+      "strengths": [
+        "查表加速搜索",
+        "O(1)评估效率",
+        "架构设计先进"
+      ],
+      "weaknesses": [
+        "LUT训练不充分",
+        "理论潜力未兑现"
+      ],
+      "rating": "C",
+      "score_reason": "N-Tuple O(1)评估配合深度搜索的野心之作，训练不足制约了潜力"
+    },
+    {
+      "name": "Bitboard",
+      "mbti": "ENTJ-A",
+      "title": "指挥官",
+      "traits": {
+        "E": 75,
+        "I": 25,
+        "S": 10,
+        "N": 90,
+        "T": 95,
+        "F": 5,
+        "J": 85,
+        "P": 15,
+        "smoothness_score": 90,
+        "mono_score": 95,
+        "aggro_score": 80,
+        "defense_score": 85,
+        "adapt_score": 30,
+        "consistency_score": 95,
+        "_name": "Bitboard"
+      },
+      "radar": {
+        "Smoothness": 0.9,
+        "Monotonicity": 0.95,
+        "Aggression": 0.8,
+        "Defense": 0.85,
+        "Adaptability": 0.3,
+        "Consistency": 0.95
+      },
+      "win_rate": 92,
+      "best_record": 123244,
+      "style_description": "竞技场的绝对指挥官，C风格位板引擎每秒搜索数十万步。搭载传奇的frank-deng启发式公式，深度4-7层前瞻。50局实测74%胜率、最高8192块的战绩无人能敌。",
+      "strengths": [
+        "深度前瞻搜索",
+        "位板极速引擎",
+        "frank-deng精准启发式"
+      ],
+      "weaknesses": [
+        "开局决策较慢",
+        "依赖启发式质量"
+      ],
+      "rating": "S",
+      "score_reason": "50局实测74%胜率、均分39802、最高123244分、最大方块8192——竞技场绝对统治者"
+    },
+    {
+      "name": "BitboardFast",
+      "mbti": "ESTJ-A",
+      "title": "总经理",
+      "traits": {
+        "E": 70,
+        "I": 30,
+        "S": 15,
+        "N": 85,
+        "T": 80,
+        "F": 20,
+        "J": 70,
+        "P": 30,
+        "smoothness_score": 75,
+        "mono_score": 80,
+        "aggro_score": 75,
+        "defense_score": 70,
+        "adapt_score": 65,
+        "consistency_score": 80,
+        "_name": "BitboardFast"
+      },
+      "radar": {
+        "Smoothness": 0.75,
+        "Monotonicity": 0.8,
+        "Aggression": 0.75,
+        "Defense": 0.7,
+        "Adaptability": 0.65,
+        "Consistency": 0.8
+      },
+      "win_rate": 84,
+      "best_record": 21032,
+      "style_description": "一个轻装上阵的总经理，位板引擎的速度担当。牺牲了深度(仅1-3层)，换来了毫秒级的决策速度。虽不如深度版强大，但在参谋团的实时投票中不可或缺。",
+      "strengths": [
+        "毫秒级响应速度",
+        "实时投票核心力量",
+        "轻量不失水准"
+      ],
+      "weaknesses": [
+        "深度受限",
+        "残局偶有失误"
+      ],
+      "rating": "S",
+      "score_reason": "位板引擎轻量版，深度1-3层毫秒级响应，15455均分足以碾压多数对手"
+    },
+    {
+      "name": "Genetic",
+      "mbti": "ENFP-T",
+      "title": "竞选者",
+      "traits": {
+        "E": 65,
+        "I": 35,
+        "S": 20,
+        "N": 80,
+        "T": 85,
+        "F": 15,
+        "J": 80,
+        "P": 20,
+        "smoothness_score": 80,
+        "mono_score": 85,
+        "aggro_score": 65,
+        "defense_score": 75,
+        "adapt_score": 60,
+        "consistency_score": 90,
+        "_name": "Genetic"
+      },
+      "radar": {
+        "Smoothness": 0.8,
+        "Monotonicity": 0.85,
+        "Aggression": 0.65,
+        "Defense": 0.75,
+        "Adaptability": 0.6,
+        "Consistency": 0.9
+      },
+      "win_rate": 73,
+      "best_record": 11056,
+      "style_description": "一个经历过自然选择洗礼的竞选者，权重是'杀'出来的。12代遗传进化，从随机权重中脱颖而出。它选的路有时候看起来不合理——但数据证明它是对的。",
+      "strengths": [
+        "12代进化基因",
+        "10维综合评估",
+        "数据验证的强者"
+      ],
+      "weaknesses": [
+        "1-ply缺乏远见",
+        "残局容易翻车"
+      ],
+      "rating": "A",
+      "score_reason": "12代遗传进化的10维基因，从随机权重中杀出重围"
+    }
+  ]
+}
