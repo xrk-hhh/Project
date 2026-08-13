@@ -11,6 +11,13 @@ python server.py
 # 浏览器打开 http://localhost:8000/
 ```
 
+> ⚠️ 如需使用 AI 头像生成和策略日记功能，请在 `backend/` 下创建 `config.py`：
+> ```python
+> DASHSCOPE_API_KEY = "你的通义万相API密钥"
+> DEEPSEEK_API_KEY = "你的DeepSeek API密钥"
+> ```
+> 不配置也可运行，日记功能自动回退到内置模板。
+
 ## 项目结构
 
 ```
